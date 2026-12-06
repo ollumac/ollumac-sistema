@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ollumac - Prueba de marcación</title>
+  <style>
+    :root {
+      --madera-oscura: #3b2616; --madera: #6b4423; --madera-clara: #a9794a;
+      --crema: #f3e9dc; --papel: #fffaf3; --tinta: #2a1b10; --borde: #d9c6ae;
+      --ok: #2f7d4f; --error: #b3372b; --aviso: #a86a00;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --crema: #231810; --papel: #2e2016; --tinta: #f3e9dc; --borde: #523a27;
+        --madera-clara: #c99a6b; --ok: #5fc08a; --error: #ee8a7e; --aviso: #e8b25a;
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--crema); color: var(--tinta); line-height: 1.45; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    header { background: repeating-linear-gradient(92deg, rgba(255,255,255,.045) 0 2px, transparent 2px 11px), linear-gradient(135deg, var(--madera-oscura), var(--madera)); color: #fff6ea; padding: calc(22px + env(safe-area-inset-top, 0px)) 20px 22px; border-bottom: 4px solid var(--madera-clara); }
+    header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2.1rem; letter-spacing: .04em; }
+    header p { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    section { background: var(--papel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; font-family: Georgia, serif; }
+    .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 12px 16px; min-height: 46px; background: var(--madera); color: #fff6ea; cursor: pointer; }
+    button.secundario { background: transparent; color: var(--tinta); border: 1.5px solid var(--madera-clara); }
+    button.principal { background: var(--ok); color: #fff; width: 100%; font-size: 1.05rem; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--madera-clara); outline-offset: 2px; }
+    .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .lista li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--borde); font-size: .93rem; }
+    .lista li:last-child { border-bottom: 0; }
+    .estado { font-weight: 700; white-space: nowrap; }
+    .estado.ok { color: var(--ok); } .estado.error { color: var(--error); } .estado.aviso { color: var(--aviso); } .estado.espera { opacity: .6; }
+    .visor { width: 100%; aspect-ratio: 4 / 3; background: #1a110a; border-radius: 10px; overflow: hidden; display: grid; place-items: center; color: #d9c6ae; font-size: .9rem; text-align: center; }
+    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .vista-previa { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
+    label { display: block; font-size: .85rem; margin-top: 8px; }
+    input[type="number"], input[type="password"] { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1.5px solid var(--borde); background: var(--crema); color: var(--tinta); }
+    .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .resultado { margin-top: 12px; padding: 12px; border-radius: 8px; font-weight: 600; display: none; }
+    .resultado.ok { display: block; background: rgba(47,125,79,.14); color: var(--ok); }
+    .resultado.error { display: block; background: rgba(179,55,43,.14); color: var(--error); }
+    .resultado.aviso { display: block; background: rgba(168,106,0,.14); color: var(--aviso); }
+    pre { margin: 0; padding: 12px; border-radius: 8px; background: #1a110a; color: #eadcc8; font-size: .78rem; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    .nota { font-size: .85rem; opacity: .85; margin: 0 0 8px; }
+    canvas { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ollumac</h1>
+    <p>Prueba de marcación 0b: página fuera de Apps Script</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-diag">
+      <h2 id="t-diag">1. Diagnóstico del celular</h2>
+      <ul class="lista" id="lista-diag"></ul>
+      <div class="fila"><button id="btn-diag" type="button">Ejecutar diagnóstico</button></div>
+    </section>
+
+    <section aria-labelledby="t-clave">
+      <h2 id="t-clave">2. Clave de prueba</h2>
+      <label for="clave">Clave que definiste en Apps Script</label>
+      <input id="clave" type="password" autocomplete="off">
+      <div class="fila"><button id="btn-conectar" type="button">Conectar con el servidor</button></div>
+      <p class="nota" id="txt-local" style="margin-top:10px">Sin conectar.</p>
+      <div class="rejilla">
+        <div><label for="radio">Radio permitido (m)</label><input id="radio" type="number" min="5" max="2000" value="50" inputmode="numeric"></div>
+        <div><label for="precision">Precisión GPS máxima (m)</label><input id="precision" type="number" min="5" max="500" value="50" inputmode="numeric"></div>
+      </div>
+      <div class="fila"><button id="btn-calibrar" type="button" class="secundario">Usar mi ubicación actual como local</button></div>
+    </section>
+
+    <section aria-labelledby="t-cam">
+      <h2 id="t-cam">3. Marcar con cámara y GPS</h2>
+      <div class="visor" id="visor">La cámara está apagada.</div>
+      <div class="fila">
+        <button id="btn-camara" type="button" class="secundario">Activar cámara</button>
+        <button id="btn-gps" type="button" class="secundario">Probar GPS</button>
+      </div>
+      <div class="fila"><button id="btn-marcar" type="button" class="principal" disabled>Marcar prueba</button></div>
+      <div id="resultado" class="resultado" role="status"></div>
+      <img id="vista-previa" class="vista-previa" alt="Foto enviada">
+    </section>
+
+    <section aria-labelledby="t-planb">
+      <h2 id="t-planb">Plan B: cámara del sistema</h2>
+      <input id="archivo" type="file" accept="image/*" capture="user" hidden>
+      <div class="fila"><button id="btn-planb" type="button" class="secundario">Tomar foto y enviar</button></div>
+    </section>
+
+    <section aria-labelledby="t-rep">
+      <h2 id="t-rep">Reporte para compartir conmigo</h2>
+      <pre id="reporte">Aún no hay datos.</pre>
+      <div class="fila"><button id="btn-copiar" type="button" class="secundario">Copiar reporte</button></div>
+    </section>
+  </main>
+
+  <canvas id="lienzo"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Pega aquí la URL /exec de tu implementación de Apps Script (entre las comillas). */
+      var URL_API = 'https://script.google.com/macros/s/AKfycbyAPgNwCmOUCGgFjpjvLg7gaX7dl4YgzdKA8OBJuFDDCNWAtYuUx5eEsdu4tp22X7bq/exec';
+
+      var estado = { stream: null, ultimoGps: null, config: null, diag: {}, bitacora: [] };
+      var $ = function (id) { return document.getElementById(id); };
+
+      function anotar(texto) {
+        var hora = new Date().toLocaleTimeString('es-PE', { hour12: false });
+        estado.bitacora.push('[' + hora + '] ' + texto);
+        $('reporte').textContent = estado.bitacora.join('\n') + '\n\nDIAGNOSTICO: ' + JSON.stringify(estado.diag);
+      }
+
+      function mostrarResultado(tipo, texto) {
+        var el = $('resultado');
+        el.className = 'resultado ' + tipo;
+        el.textContent = texto;
+      }
+
+      function estaEnIframe() {
+        try { return window.top !== window.self; } catch (e) { return true; }
+      }
+
+      /* ---------- Conexión con Apps Script (sin preflight CORS) ---------- */
+
+      function llamar(accion, datos) {
+        if (URL_API.indexOf('https://script.google.com/') !== 0) {
+          return Promise.reject(new Error('Falta pegar la URL /exec en el archivo index.html.'));
+        }
+        return fetch(URL_API, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accion: accion, clave: $('clave').value, datos: datos || null })
+        }).then(function (r) {
+          return r.json();
+        }).then(function (r) {
+          if (!r.ok) throw new Error(r.error || 'Error del servidor.');
+          return r.datos;
+        });
+      }
+
+      /* ---------- Errores legibles ---------- */
+
+      function errorCamara(err) {
+        var n = err && err.name ? err.name : 'Error';
+        if (n === 'NotAllowedError' || n === 'SecurityError') return 'Permiso de cámara denegado o bloqueado (' + n + ').';
+        if (n === 'NotFoundError') return 'Este dispositivo no tiene cámara disponible.';
+        if (n === 'NotReadableError') return 'La cámara está siendo usada por otra aplicación.';
+        if (n === 'OverconstrainedError') return 'La cámara no cumple las condiciones pedidas.';
+        return 'Error de cámara: ' + n + ' - ' + (err && err.message ? err.message : '');
+      }
+
+      function errorGps(err) {
+        if (!err) return 'Error de ubicación desconocido.';
+        if (err.code === 1) return 'Permiso de ubicación denegado o bloqueado.';
+        if (err.code === 2) return 'No se pudo determinar la ubicación. Activa el GPS del celular.';
+        if (err.code === 3) return 'La ubicación tardó demasiado. Sal a un lugar abierto e intenta de nuevo.';
+        return 'Error de ubicación: ' + err.message;
+      }
+
+      /* ---------- Diagnóstico ---------- */
+
+      function fila(nombre, valor, clase) {
+        var li = document.createElement('li');
+        var a = document.createElement('span');
+        a.textContent = nombre;
+        var b = document.createElement('span');
+        b.className = 'estado ' + clase;
+        b.textContent = valor;
+        li.appendChild(a);
+        li.appendChild(b);
+        return li;
+      }
+
+      function ejecutarDiagnostico() {
+        var ul = $('lista-diag');
+        ul.innerHTML = '';
+        var d = {
+          conexionSegura: !!window.isSecureContext,
+          enIframe: estaEnIframe(),
+          apiCamara: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+          apiGps: !!navigator.geolocation,
+          navegador: navigator.userAgent,
+          pantalla: window.screen.width + 'x' + window.screen.height,
+          enLinea: navigator.onLine
+        };
+        estado.diag = d;
+
+        ul.appendChild(fila('Conexión segura (https)', d.conexionSegura ? 'Sí' : 'No', d.conexionSegura ? 'ok' : 'error'));
+        ul.appendChild(fila('Dentro de un marco (iframe)', d.enIframe ? 'Sí' : 'No', d.enIframe ? 'error' : 'ok'));
+        ul.appendChild(fila('Cámara disponible', d.apiCamara ? 'Sí' : 'No', d.apiCamara ? 'ok' : 'error'));
+        ul.appendChild(fila('GPS disponible', d.apiGps ? 'Sí' : 'No', d.apiGps ? 'ok' : 'error'));
+
+        var liCam = fila('Permiso de cámara', 'Consultando…', 'espera');
+        var liGps = fila('Permiso de ubicación', 'Consultando…', 'espera');
+        ul.appendChild(liCam);
+        ul.appendChild(liGps);
+
+        function consultar(nombre, li, clave) {
+          if (!navigator.permissions || !navigator.permissions.query) {
+            li.lastChild.textContent = 'No se puede consultar';
+            li.lastChild.className = 'estado aviso';
+            d[clave] = 'no_consultable';
+            return;
+          }
+          navigator.permissions.query({ name: nombre }).then(function (p) {
+            d[clave] = p.state;
+            li.lastChild.textContent = p.state === 'granted' ? 'Concedido' : (p.state === 'denied' ? 'Bloqueado' : 'Se preguntará al usarlo');
+            li.lastChild.className = 'estado ' + (p.state === 'granted' ? 'ok' : (p.state === 'denied' ? 'error' : 'aviso'));
+            anotar('Permiso ' + nombre + ' = ' + p.state);
+          }).catch(function () {
+            d[clave] = 'no_consultable';
+            li.lastChild.textContent = 'No se puede consultar';
+            li.lastChild.className = 'estado aviso';
+          });
+        }
+        consultar('camera', liCam, 'permisoCamara');
+        consultar('geolocation', liGps, 'permisoGps');
+        anotar('Diagnóstico: iframe=' + d.enIframe + ', https=' + d.conexionSegura + ', camaraAPI=' + d.apiCamara + ', gpsAPI=' + d.apiGps);
+      }
+
+      /* ---------- Cámara ---------- */
+
+      function activarCamara() {
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+          mostrarResultado('error', 'Este navegador no permite usar la cámara aquí. Usa el Plan B.');
+          anotar('Cámara: API no disponible.');
+          return;
+        }
+        detenerCamara();
+        anotar('Cámara: solicitando permiso…');
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        }).then(function (stream) {
+          estado.stream = stream;
+          var visor = $('visor');
+          visor.innerHTML = '';
+          var video = document.createElement('video');
+          video.setAttribute('playsinline', '');
+          video.muted = true;
+          video.srcObject = stream;
+          visor.appendChild(video);
+          video.play().catch(function () {});
+          $('btn-marcar').disabled = false;
+          $('btn-camara').textContent = 'Reiniciar cámara';
+          anotar('Cámara: ACTIVA (' + (stream.getVideoTracks()[0].label || 'sin nombre') + ').');
+          mostrarResultado('ok', 'Cámara activa. Ahora puedes marcar.');
+        }).catch(function (err) {
+          var msg = errorCamara(err);
+          estado.diag.errorCamara = (err && err.name) || 'desconocido';
+          mostrarResultado('error', msg + ' Usa el Plan B.');
+          anotar('Cámara: FALLO - ' + msg);
+        });
+      }
+
+      function detenerCamara() {
+        if (estado.stream) {
+          estado.stream.getTracks().forEach(function (t) { t.stop(); });
+          estado.stream = null;
+        }
+      }
+
+      function aJpeg(origen, ancho, alto) {
+        var escala = Math.min(1, 640 / ancho);
+        var lienzo = $('lienzo');
+        lienzo.width = Math.round(ancho * escala);
+        lienzo.height = Math.round(alto * escala);
+        lienzo.getContext('2d').drawImage(origen, 0, 0, lienzo.width, lienzo.height);
+        return lienzo.toDataURL('image/jpeg', 0.6);
+      }
+
+      function fotoDeVideo() {
+        var video = $('visor').querySelector('video');
+        if (!video || !video.videoWidth) return null;
+        return aJpeg(video, video.videoWidth, video.videoHeight);
+      }
+
+      function fotoDeArchivo(archivo) {
+        return new Promise(function (resolver, rechazar) {
+          var lector = new FileReader();
+          lector.onerror = function () { rechazar(new Error('No se pudo leer la foto.')); };
+          lector.onload = function () {
+            var img = new Image();
+            img.onerror = function () { rechazar(new Error('La foto no es una imagen válida.')); };
+            img.onload = function () { resolver(aJpeg(img, img.width, img.height)); };
+            img.src = lector.result;
+          };
+          lector.readAsDataURL(archivo);
+        });
+      }
+
+      /* ---------- GPS ---------- */
+
+      function obtenerGps() {
+        return new Promise(function (resolver, rechazar) {
+          if (!navigator.geolocation) { rechazar({ code: 0, message: 'Este navegador no tiene GPS.' }); return; }
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            var g = { lat: pos.coords.latitude, lng: pos.coords.longitude, precision: pos.coords.accuracy };
+            estado.ultimoGps = g;
+            resolver(g);
+          }, rechazar, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+        });
+      }
+
+      function probarGps() {
+        anotar('GPS: solicitando ubicación…');
+        mostrarResultado('aviso', 'Buscando ubicación…');
+        obtenerGps().then(function (g) {
+          anotar('GPS: OK precisión=' + Math.round(g.precision) + ' m');
+          mostrarResultado('ok', 'Ubicación obtenida. Precisión: ' + Math.round(g.precision) + ' m.');
+        }).catch(function (err) {
+          var msg = errorGps(err);
+          estado.diag.errorGps = err && err.code;
+          anotar('GPS: FALLO - ' + msg);
+          mostrarResultado('error', msg);
+        });
+      }
+
+      /* ---------- Configuración del local ---------- */
+
+      function pintarConfig() {
+        var c = estado.config;
+        if (c && c.local) {
+          $('txt-local').textContent = 'Local calibrado: ' + c.local.lat.toFixed(6) + ', ' + c.local.lng.toFixed(6) + ' (radio ' + c.local.radioM + ' m).';
+          $('radio').value = c.local.radioM;
+          $('precision').value = c.local.precisionMaxM;
+        } else {
+          $('txt-local').textContent = 'Conectado. El local aún no está calibrado.';
+        }
+      }
+
+      function conectar() {
+        $('txt-local').textContent = 'Conectando…';
+        llamar('config').then(function (cfg) {
+          estado.config = cfg;
+          pintarConfig();
+          var desfase = Math.round((Date.now() - cfg.msServidor) / 1000);
+          estado.diag.desfaseRelojSeg = desfase;
+          anotar('Servidor OK. Hora del servidor: ' + cfg.horaServidor + ' (desfase del celular: ' + desfase + ' s).');
+        }).catch(function (err) {
+          $('txt-local').textContent = 'No se pudo conectar.';
+          mostrarResultado('error', err.message);
+          anotar('Servidor: FALLO - ' + err.message);
+        });
+      }
+
+      function calibrarLocal() {
+        anotar('Calibración: obteniendo ubicación…');
+        mostrarResultado('aviso', 'Obteniendo ubicación para calibrar…');
+        obtenerGps().then(function (g) {
+          return llamar('guardarLocal', {
+            lat: g.lat, lng: g.lng,
+            radioM: $('radio').value, precisionMaxM: $('precision').value
+          }).then(function (cfg) {
+            estado.config = cfg;
+            pintarConfig();
+            anotar('Calibración: local guardado.');
+            mostrarResultado('ok', 'Local guardado con esta ubicación.');
+          });
+        }).catch(function (err) {
+          var msg = err && err.code ? errorGps(err) : err.message;
+          anotar('Calibración: FALLO - ' + msg);
+          mostrarResultado('error', msg);
+        });
+      }
+
+      /* ---------- Envío de la marcación ---------- */
+
+      function enviar(metodo, imagen, gps, fallaGps) {
+        var datos = {
+          metodo: metodo,
+          imagenBase64: imagen,
+          lat: gps ? gps.lat : null,
+          lng: gps ? gps.lng : null,
+          precision: gps ? gps.precision : null,
+          msDispositivo: Date.now(),
+          enIframe: estaEnIframe(),
+          userAgent: navigator.userAgent,
+          diagnostico: JSON.stringify(estado.diag) + (fallaGps ? ' | errorGps=' + fallaGps : '')
+        };
+        anotar('Enviando (' + metodo + ')… foto: ' + (imagen ? Math.round(imagen.length * 0.75 / 1024) + ' KB' : 'sin foto'));
+        $('btn-marcar').disabled = true;
+        llamar('registrar', datos).then(function (r) {
+          $('btn-marcar').disabled = !estado.stream;
+          var etiquetas = {
+            OK: ['ok', 'Marcación de prueba correcta. Dentro del local.'],
+            FUERA_DE_RADIO: ['error', 'Fuera del radio del local (' + r.distanciaM + ' m, permitido ' + r.radioM + ' m).'],
+            PRECISION_INSUFICIENTE: ['error', 'El GPS no es lo bastante preciso. Intenta al aire libre.'],
+            LOCAL_NO_CALIBRADO: ['aviso', 'Se guardó la foto, pero falta calibrar el local.'],
+            SIN_GPS: ['error', 'No se obtuvo ubicación. La marcación real sería rechazada.']
+          };
+          var par = etiquetas[r.resultado] || ['aviso', 'Resultado: ' + r.resultado];
+          mostrarResultado(par[0], par[1] + ' Hora del servidor: ' + r.horaServidor + '.');
+          anotar('Servidor: ' + r.resultado + ' | distancia=' + r.distanciaM + ' m | foto=' + (r.fotoGuardada ? r.tamanoKb + ' KB guardada' : 'no') + ' | desfase reloj=' + r.diferenciaSeg + ' s');
+          if (imagen) {
+            var vp = $('vista-previa');
+            vp.src = imagen;
+            vp.style.display = 'block';
+          }
+        }).catch(function (err) {
+          $('btn-marcar').disabled = !estado.stream;
+          mostrarResultado('error', 'No se pudo guardar: ' + err.message);
+          anotar('Servidor: FALLO al guardar - ' + err.message);
+        });
+      }
+
+      function marcarPrueba() {
+        if (!estado.stream) { mostrarResultado('error', 'Primero activa la cámara.'); return; }
+        mostrarResultado('aviso', 'Obteniendo ubicación y foto…');
+        var imagen = fotoDeVideo();
+        if (!imagen) { mostrarResultado('error', 'La cámara aún no entrega imagen. Espera un segundo e intenta de nuevo.'); return; }
+        obtenerGps().then(function (g) {
+          enviar('camara_en_vivo', imagen, g, null);
+        }).catch(function (err) {
+          var msg = errorGps(err);
+          anotar('GPS: FALLO al marcar - ' + msg);
+          enviar('camara_en_vivo', imagen, null, msg);
+        });
+      }
+
+      function alElegirArchivo() {
+        var archivo = $('archivo').files && $('archivo').files[0];
+        if (!archivo) return;
+        mostrarResultado('aviso', 'Procesando foto…');
+        fotoDeArchivo(archivo).then(function (imagen) {
+          obtenerGps().then(function (g) {
+            enviar('input_capture', imagen, g, null);
+          }).catch(function (err) {
+            var msg = errorGps(err);
+            anotar('GPS: FALLO en plan B - ' + msg);
+            enviar('input_capture', imagen, null, msg);
+          });
+        }).catch(function (err) {
+          mostrarResultado('error', err.message);
+          anotar('Plan B: FALLO - ' + err.message);
+        });
+        $('archivo').value = '';
+      }
+
+      /* ---------- Reporte ---------- */
+
+      function copiarReporte() {
+        var texto = $('reporte').textContent;
+        function respaldo() {
+          var area = document.createElement('textarea');
+          area.value = texto;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand('copy'); mostrarResultado('ok', 'Reporte copiado.'); }
+          catch (e) { mostrarResultado('error', 'No se pudo copiar. Mantén presionado el texto y cópialo a mano.'); }
+          document.body.removeChild(area);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texto).then(function () { mostrarResultado('ok', 'Reporte copiado.'); }).catch(respaldo);
+        } else {
+          respaldo();
+        }
+      }
+
+      /* ---------- Inicio ---------- */
+
+      $('btn-diag').addEventListener('click', ejecutarDiagnostico);
+      $('btn-conectar').addEventListener('click', conectar);
+      $('btn-calibrar').addEventListener('click', calibrarLocal);
+      $('btn-camara').addEventListener('click', activarCamara);
+      $('btn-gps').addEventListener('click', probarGps);
+      $('btn-marcar').addEventListener('click', marcarPrueba);
+      $('btn-planb').addEventListener('click', function () { $('archivo').click(); });
+      $('archivo').addEventListener('change', alElegirArchivo);
+      $('btn-copiar').addEventListener('click', copiarReporte);
+      window.addEventListener('pagehide', detenerCamara);
+
+      ejecutarDiagnostico();
+    })();
+  </script>
+</body>
+</html>
