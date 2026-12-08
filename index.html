@@ -1,492 +1,324 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ollumac - Prueba de marcación</title>
-  <style>
-    :root {
-      --madera-oscura: #3b2616; --madera: #6b4423; --madera-clara: #a9794a;
-      --crema: #f3e9dc; --papel: #fffaf3; --tinta: #2a1b10; --borde: #d9c6ae;
-      --ok: #2f7d4f; --error: #b3372b; --aviso: #a86a00;
-      color-scheme: light;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --crema: #231810; --papel: #2e2016; --tinta: #f3e9dc; --borde: #523a27;
-        --madera-clara: #c99a6b; --ok: #5fc08a; --error: #ee8a7e; --aviso: #e8b25a;
-        color-scheme: dark;
-      }
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--crema); color: var(--tinta); line-height: 1.45; padding-bottom: env(safe-area-inset-bottom, 0px); }
-    header { background: repeating-linear-gradient(92deg, rgba(255,255,255,.045) 0 2px, transparent 2px 11px), linear-gradient(135deg, var(--madera-oscura), var(--madera)); color: #fff6ea; padding: calc(22px + env(safe-area-inset-top, 0px)) 20px 22px; border-bottom: 4px solid var(--madera-clara); }
-    header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2.1rem; letter-spacing: .04em; }
-    header p { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
-    main { max-width: 640px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
-    section { background: var(--papel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
-    h2 { margin: 0 0 10px; font-size: 1.05rem; font-family: Georgia, serif; }
-    .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-    button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 12px 16px; min-height: 46px; background: var(--madera); color: #fff6ea; cursor: pointer; }
-    button.secundario { background: transparent; color: var(--tinta); border: 1.5px solid var(--madera-clara); }
-    button.principal { background: var(--ok); color: #fff; width: 100%; font-size: 1.05rem; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    button:focus-visible, input:focus-visible { outline: 3px solid var(--madera-clara); outline-offset: 2px; }
-    .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    .lista li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--borde); font-size: .93rem; }
-    .lista li:last-child { border-bottom: 0; }
-    .estado { font-weight: 700; white-space: nowrap; }
-    .estado.ok { color: var(--ok); } .estado.error { color: var(--error); } .estado.aviso { color: var(--aviso); } .estado.espera { opacity: .6; }
-    .visor { width: 100%; aspect-ratio: 4 / 3; background: #1a110a; border-radius: 10px; overflow: hidden; display: grid; place-items: center; color: #d9c6ae; font-size: .9rem; text-align: center; }
-    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .vista-previa { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
-    label { display: block; font-size: .85rem; margin-top: 8px; }
-    input[type="number"], input[type="password"] { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1.5px solid var(--borde); background: var(--crema); color: var(--tinta); }
-    .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .resultado { margin-top: 12px; padding: 12px; border-radius: 8px; font-weight: 600; display: none; }
-    .resultado.ok { display: block; background: rgba(47,125,79,.14); color: var(--ok); }
-    .resultado.error { display: block; background: rgba(179,55,43,.14); color: var(--error); }
-    .resultado.aviso { display: block; background: rgba(168,106,0,.14); color: var(--aviso); }
-    pre { margin: 0; padding: 12px; border-radius: 8px; background: #1a110a; color: #eadcc8; font-size: .78rem; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
-    .nota { font-size: .85rem; opacity: .85; margin: 0 0 8px; }
-    canvas { display: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ollumac</title>
+<style>
+:root{--p:#6b4423;--s:#a9794a;--f:#f3e9dc;--t:#2a1b10;--a:#2f7d4f;--papel:#fffaf3;--borde:#d9c6ae;--err:#b3372b;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--f);color:var(--t);line-height:1.45;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.madera{background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 3px,transparent 3px 15px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 8px),linear-gradient(135deg,var(--p),#3b2616) center/cover}
+.marca{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.05em}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;min-height:46px;background:var(--p);color:#fff6ea;cursor:pointer}
+button.sec{background:transparent;color:var(--t);border:1.5px solid var(--s)}
+button.ok{background:var(--a)}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:8px;border:1.5px solid var(--borde);background:#fff;color:#2a1b10}
+label{display:block;font-size:.85rem;margin-top:10px}
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#fff6ea}
+#login h1{margin:0;font-size:3rem}
+.tarjeta{background:var(--papel);color:var(--t);border:1px solid var(--borde);border-radius:14px;padding:18px;width:100%;max-width:440px}
+.puntos{display:flex;justify-content:center;gap:12px;margin:12px 0;height:20px}
+.puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--p)}
+.puntos i.on{background:var(--p)}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.teclado button{font-size:1.5rem;min-height:62px;background:var(--papel);color:var(--t);border:1.5px solid var(--borde)}
+.msg{min-height:1.4em;text-align:center;font-weight:600;color:var(--err)}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;color:#fff6ea}
+header.top .marca{font-size:1.6rem}
+main{max-width:900px;margin:0 auto;padding:16px}
+.cuadricula{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mod{padding:18px;border-radius:12px;background:var(--papel);border:1px solid var(--borde);text-align:left;color:var(--t);min-height:92px}
+.mod small{display:block;opacity:.7;font-weight:400}
+.mod[disabled]{opacity:.55}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{background:var(--papel);border:1px solid var(--borde);border-radius:10px;padding:12px;margin-top:10px}
+.item b{font-size:.9rem}.item small{display:block;opacity:.75;margin-bottom:6px}
+.pestanas{display:flex;gap:8px;margin:8px 0}
+.pestanas button{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:9;max-width:90%}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+h2{font-family:Georgia,serif;margin:4px 0 8px}
+.oculto{display:none!important}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Ollumac</h1>
-    <p>Prueba de marcación 0b: página fuera de Apps Script</p>
-  </header>
 
-  <main>
-    <section aria-labelledby="t-diag">
-      <h2 id="t-diag">1. Diagnóstico del celular</h2>
-      <ul class="lista" id="lista-diag"></ul>
-      <div class="fila"><button id="btn-diag" type="button">Ejecutar diagnóstico</button></div>
-    </section>
+<section id="login" class="madera">
+  <h1 class="marca" id="marca">Ollumac</h1>
+  <div class="tarjeta">
+    <label for="cod" style="margin-top:0">Código o usuario</label>
+    <input id="cod" inputmode="numeric" autocomplete="off" autocapitalize="off" aria-label="Código">
+    <div class="puntos" id="puntos" aria-label="Clave"></div>
+    <div class="teclado" id="teclado"></div>
+    <div class="msg" id="msgLogin" role="alert"></div>
+  </div>
+</section>
 
-    <section aria-labelledby="t-clave">
-      <h2 id="t-clave">2. Clave de prueba</h2>
-      <label for="clave">Clave que definiste en Apps Script</label>
-      <input id="clave" type="password" autocomplete="off">
-      <div class="fila"><button id="btn-conectar" type="button">Conectar con el servidor</button></div>
-      <p class="nota" id="txt-local" style="margin-top:10px">Sin conectar.</p>
-      <div class="rejilla">
-        <div><label for="radio">Radio permitido (m)</label><input id="radio" type="number" min="5" max="2000" value="50" inputmode="numeric"></div>
-        <div><label for="precision">Precisión GPS máxima (m)</label><input id="precision" type="number" min="5" max="500" value="50" inputmode="numeric"></div>
-      </div>
-      <div class="fila"><button id="btn-calibrar" type="button" class="secundario">Usar mi ubicación actual como local</button></div>
-    </section>
+<section id="app" class="oculto">
+  <header class="top madera"><span class="marca" id="marca2">Ollumac</span><span><span id="quien"></span> <button class="sec" id="salir" style="color:#fff6ea;border-color:#fff6ea">Salir</button></span></header>
+  <main id="vista"></main>
+</section>
 
-    <section aria-labelledby="t-cam">
-      <h2 id="t-cam">3. Marcar con cámara y GPS</h2>
-      <div class="visor" id="visor">La cámara está apagada.</div>
-      <div class="fila">
-        <button id="btn-camara" type="button" class="secundario">Activar cámara</button>
-        <button id="btn-gps" type="button" class="secundario">Probar GPS</button>
-      </div>
-      <div class="fila"><button id="btn-marcar" type="button" class="principal" disabled>Marcar prueba</button></div>
-      <div id="resultado" class="resultado" role="status"></div>
-      <img id="vista-previa" class="vista-previa" alt="Foto enviada">
-    </section>
+<div id="modal"><div class="tarjeta" id="modalCaja"></div></div>
+<div id="toast" role="status"></div>
 
-    <section aria-labelledby="t-planb">
-      <h2 id="t-planb">Plan B: cámara del sistema</h2>
-      <input id="archivo" type="file" accept="image/*" capture="user" hidden>
-      <div class="fila"><button id="btn-planb" type="button" class="secundario">Tomar foto y enviar</button></div>
-    </section>
+<script>
+(function () {
+'use strict';
+var URL_API = 'https://script.google.com/macros/s/AKfycbzHi6A2O0Opxd1DocXUE7zLmkYoFzmrZmK3YsBZtSLYUvdAs6tAqjioarOV3b0-RIt7Iw/exec';
+var token = null, yo = null, permisos = {}, idle = null, pin = '', largo = 5, ocupado = false;
+var $ = function (i) { return document.getElementById(i); };
 
-    <section aria-labelledby="t-rep">
-      <h2 id="t-rep">Reporte para compartir conmigo</h2>
-      <pre id="reporte">Aún no hay datos.</pre>
-      <div class="fila"><button id="btn-copiar" type="button" class="secundario">Copiar reporte</button></div>
-    </section>
-  </main>
+function h(tag, attrs, hijos) {
+  var e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k];
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]);
+  });
+  (hijos || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, 3500); }
 
-  <canvas id="lienzo"></canvas>
+function api(accion, datos) {
+  if (URL_API.indexOf('https://script.google.com/') !== 0) return Promise.reject(new Error('Falta pegar la URL /exec en index.html.'));
+  return fetch(URL_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ accion: accion, token: token, datos: datos || {} }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) { if (r.error === 'SESION_EXPIRADA' && token) { salir('Tu sesión venció. Ingresa de nuevo.'); } throw new Error(r.error); }
+      return r.datos;
+    });
+}
 
-  <script>
-    (function () {
-      'use strict';
+function tema(a) {
+  var s = document.documentElement.style;
+  if (a.colorPrimario) s.setProperty('--p', a.colorPrimario);
+  if (a.colorSecundario) s.setProperty('--s', a.colorSecundario);
+  if (a.colorFondo) s.setProperty('--f', a.colorFondo);
+  if (a.colorTexto) s.setProperty('--t', a.colorTexto);
+  if (a.colorAcento) s.setProperty('--a', a.colorAcento);
+  $('marca').textContent = a.marca || 'Ollumac'; $('marca2').textContent = a.marca || 'Ollumac';
+  if (a.fondoLoginUrl && a.fondoLoginUrl.indexOf('https://') === 0) { $('login').classList.remove('madera'); $('login').style.background = 'url("' + a.fondoLoginUrl + '") center/cover'; }
+  if (a.fondoInteriorUrl && a.fondoInteriorUrl.indexOf('https://') === 0) document.body.style.background = 'url("' + a.fondoInteriorUrl + '") center/cover fixed';
+}
 
-      /* Pega aquí la URL /exec de tu implementación de Apps Script (entre las comillas). */
-      var URL_API = 'https://script.google.com/macros/s/AKfycbyAPgNwCmOUCGgFjpjvLg7gaX7dl4YgzdKA8OBJuFDDCNWAtYuUx5eEsdu4tp22X7bq/exec';
+/* ---------- Login con teclado ---------- */
+function pintarPuntos() {
+  var p = $('puntos'); p.innerHTML = '';
+  for (var i = 0; i < largo; i++) p.appendChild(h('i', { class: i < pin.length ? 'on' : '' }));
+}
+function armarTeclado() {
+  var t = $('teclado'); t.innerHTML = '';
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '←'].forEach(function (k) {
+    t.appendChild(h('button', { type: 'button', text: k, 'aria-label': k === 'C' ? 'Limpiar' : k === '←' ? 'Borrar' : k, onclick: function () {
+      if (ocupado) return;
+      if (k === 'C') pin = ''; else if (k === '←') pin = pin.slice(0, -1); else if (pin.length < largo) pin += k;
+      pintarPuntos();
+      if (pin.length === largo) entrar();
+    } }));
+  });
+  pintarPuntos();
+}
+function entrar() {
+  var cod = $('cod').value.trim();
+  if (!cod) { $('msgLogin').textContent = 'Escribe tu código.'; pin = ''; pintarPuntos(); return; }
+  ocupado = true; $('msgLogin').textContent = 'Ingresando…'; $('msgLogin').style.color = 'inherit';
+  api('login', { usuario: cod, clave: pin }).then(function (r) {
+    token = r.token; yo = r.usuario; tema(r.apariencia); pin = ''; $('cod').value = ''; $('msgLogin').textContent = '';
+    return api('miSesion');
+  }).then(function (s) {
+    permisos = {}; s.permisos.forEach(function (p) { var x = p.split('|'); permisos[x[0] + '|' + x[1]] = x[2]; });
+    $('login').classList.add('oculto'); $('app').classList.remove('oculto'); $('quien').textContent = yo.nombres + ' · ' + yo.rol;
+    activarInactividad();
+    if (s.debeCambiarClave) return vistaCambio();
+    if (s.requiereConsentimiento) return vistaConsentimiento();
+    vistaInicio();
+  }).catch(function (e) {
+    pin = ''; pintarPuntos(); $('msgLogin').style.color = 'var(--err)'; $('msgLogin').textContent = e.message;
+  }).then(function () { ocupado = false; });
+}
+function salir(mensaje) {
+  if (token) { var t = token; fetch(URL_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'cerrarSesion', token: t }) }).catch(function () {}); }
+  token = null; yo = null; permisos = {}; pin = ''; pintarPuntos();
+  clearTimeout(idle); $('app').classList.add('oculto'); $('login').classList.remove('oculto'); $('vista').innerHTML = '';
+  $('msgLogin').style.color = 'var(--err)'; $('msgLogin').textContent = typeof mensaje === 'string' ? mensaje : '';
+}
+function activarInactividad() {
+  var reiniciar = function () { clearTimeout(idle); if (token) idle = setTimeout(function () { salir('Sesión cerrada por inactividad.'); }, 120000); };
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, reiniciar, true); });
+  reiniciar();
+}
 
-      var estado = { stream: null, ultimoGps: null, config: null, diag: {}, bitacora: [] };
-      var $ = function (id) { return document.getElementById(id); };
+/* ---------- Pantallas obligatorias ---------- */
+function vistaCambio() {
+  var v = $('vista'); v.innerHTML = '';
+  var a = h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' });
+  var n = h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' });
+  var r = h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' });
+  var msg = h('div', { class: 'msg', role: 'alert' });
+  v.appendChild(h('div', { class: 'tarjeta', style: 'margin:0 auto' }, [
+    h('h2', { text: 'Crea tu clave' }), h('p', { text: 'Por seguridad debes cambiar tu clave inicial. Usa ' + largo + ' números.' }),
+    h('label', { text: 'Clave actual' }), a, h('label', { text: 'Clave nueva' }), n, h('label', { text: 'Repite la clave nueva' }), r, msg,
+    h('div', { class: 'fila' }, [h('button', { class: 'ok', text: 'Guardar clave', onclick: function () {
+      if (n.value !== r.value) { msg.textContent = 'Las claves nuevas no coinciden.'; return; }
+      api('cambiarClave', { claveActual: a.value, claveNueva: n.value }).then(function () {
+        toast('Clave cambiada'); return api('miSesion');
+      }).then(function (s) { if (s.requiereConsentimiento) vistaConsentimiento(); else vistaInicio(); })
+        .catch(function (e) { msg.textContent = e.message; });
+    } })])]));
+}
+function vistaConsentimiento() {
+  api('consentimientoTexto').then(function (c) {
+    var v = $('vista'); v.innerHTML = '';
+    v.appendChild(h('div', { class: 'tarjeta', style: 'margin:0 auto;max-width:600px' }, [
+      h('h2', { text: 'Uso de tu foto y ubicación' }), h('p', { text: c.texto }),
+      h('div', { class: 'fila' }, [h('button', { class: 'ok', text: 'Acepto', onclick: function () {
+        api('aceptarConsentimiento', { version: c.version }).then(vistaInicio).catch(function (e) { toast(e.message); });
+      } }), h('button', { class: 'sec', text: 'No acepto', onclick: function () { salir(); } })])]));
+  }).catch(function (e) { toast(e.message); });
+}
 
-      function anotar(texto) {
-        var hora = new Date().toLocaleTimeString('es-PE', { hour12: false });
-        estado.bitacora.push('[' + hora + '] ' + texto);
-        $('reporte').textContent = estado.bitacora.join('\n') + '\n\nDIAGNOSTICO: ' + JSON.stringify(estado.diag);
-      }
+/* ---------- Inicio ---------- */
+function puede(m, a) { return !!permisos[m + '|' + a]; }
+function vistaInicio() {
+  var v = $('vista'); v.innerHTML = '';
+  v.appendChild(h('h2', { text: 'Hola, ' + yo.nombres }));
+  var g = h('div', { class: 'cuadricula' });
+  var mods = [
+    ['Configuración', 'Reglas, bonos, colores', puede('CONFIGURACION', 'VER'), vistaConfig],
+    ['Crear usuario', 'Alta de personal', puede('PERSONAL', 'CREAR'), vistaUsuario],
+    ['Asistencia', 'Marcar y ver mi récord', puede('ASISTENCIA', 'VER'), null],
+    ['Planilla', 'Pago semanal', puede('PLANILLA', 'VER'), null],
+    ['Finanzas', 'Caja y gastos', puede('FINANZAS', 'VER'), null],
+    ['Proveedores', 'Compras y precios', puede('PROVEEDORES', 'VER'), null]
+  ];
+  mods.forEach(function (m) {
+    if (!m[2]) return;
+    var atributos = { class: 'mod' };
+    if (m[3]) atributos.onclick = m[3]; else atributos.disabled = 'disabled';
+    g.appendChild(h('button', atributos, [m[0], h('small', { text: m[3] ? m[1] : 'Próximamente' })]));
+  });
+  v.appendChild(g);
+}
+function volver() { return h('button', { class: 'sec', text: '← Inicio', onclick: vistaInicio }); }
 
-      function mostrarResultado(tipo, texto) {
-        var el = $('resultado');
-        el.className = 'resultado ' + tipo;
-        el.textContent = texto;
-      }
-
-      function estaEnIframe() {
-        try { return window.top !== window.self; } catch (e) { return true; }
-      }
-
-      /* ---------- Conexión con Apps Script (sin preflight CORS) ---------- */
-
-      function llamar(accion, datos) {
-        if (URL_API.indexOf('https://script.google.com/') !== 0) {
-          return Promise.reject(new Error('Falta pegar la URL /exec en el archivo index.html.'));
-        }
-        return fetch(URL_API, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ accion: accion, clave: $('clave').value, datos: datos || null })
-        }).then(function (r) {
-          return r.json();
-        }).then(function (r) {
-          if (!r.ok) throw new Error(r.error || 'Error del servidor.');
-          return r.datos;
+/* ---------- Configuración ---------- */
+function pedirClave(titulo) {
+  return new Promise(function (ok, no) {
+    var i = h('input', { type: 'password', autocomplete: 'off' });
+    var cerrar = function () { $('modal').style.display = 'none'; };
+    var c = $('modalCaja'); c.innerHTML = '';
+    c.appendChild(h('h2', { text: titulo })); c.appendChild(i);
+    c.appendChild(h('div', { class: 'fila' }, [
+      h('button', { class: 'ok', text: 'Confirmar', onclick: function () { cerrar(); ok(i.value); } }),
+      h('button', { class: 'sec', text: 'Cancelar', onclick: function () { cerrar(); no(new Error('Cancelado')); } })]));
+    $('modal').style.display = 'flex'; i.focus();
+  });
+}
+function campo(it, alCambiar) {
+  var e, ini = it.valor;
+  if (it.tipo === 'si_no') { e = h('select', {}, [h('option', { text: 'SI' }), h('option', { text: 'NO' })]); }
+  else if (it.tipo === 'dia') { e = h('select', {}, ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'].map(function (d) { return h('option', { text: d }); })); }
+  else if (it.tipo === 'color') e = h('input', { type: 'color' });
+  else if (it.tipo === 'hora') e = h('input', { type: 'time' });
+  else if (it.tipo === 'numero') e = h('input', { type: 'number', step: 'any', inputmode: 'decimal' });
+  else e = it.valor.length > 90 ? h('textarea', { rows: '4' }) : h('input', { type: 'text' });
+  e.value = ini;
+  if (it.soloSistema) e.disabled = true;
+  e.addEventListener('change', function () { alCambiar(e.value, e.value !== ini); });
+  return e;
+}
+function vistaConfig() {
+  var v = $('vista'); v.innerHTML = 'Cargando…';
+  Promise.all([api('configuracionListar'), api('parametrosListar')]).then(function (r) {
+    var cfg = r[0], par = r[1], cc = {}, cp = {}, pestana = 'cfg';
+    var caja = h('div');
+    function pintar() {
+      caja.innerHTML = '';
+      if (pestana === 'cfg') {
+        var cat = '';
+        cfg.forEach(function (it) {
+          if (it.categoria !== cat) { cat = it.categoria; caja.appendChild(h('h2', { text: cat })); }
+          caja.appendChild(h('div', { class: 'item' }, [h('b', { text: it.clave + (it.requiereClaveMaestra ? ' 🔒' : '') }), h('small', { text: it.descripcion }),
+            campo(it, function (val, cambio) { if (cambio) cc[it.clave] = val; else delete cc[it.clave]; })]));
+        });
+      } else {
+        caja.appendChild(h('p', { text: 'Cada beneficio tiene su propio interruptor. Activarlo no requiere el Modo Formal. Valida los criterios con tu contador.' }));
+        par.forEach(function (it) {
+          var act = h('select', {}, [h('option', { text: 'SI' }), h('option', { text: 'NO' })]); act.value = it.activo;
+          var val = h('input', { type: 'text' }); val.value = it.valor;
+          var m = function () { var o = {}; if (act.value !== it.activo) o.activo = act.value; if (val.value !== it.valor) o.valor = val.value; if (Object.keys(o).length) cp[it.clave] = o; else delete cp[it.clave]; };
+          act.addEventListener('change', m); val.addEventListener('change', m);
+          caja.appendChild(h('div', { class: 'item' }, [h('b', { text: it.clave + (it.requiereClaveMaestra ? ' 🔒' : '') + ' ' + (it.unidad ? '(' + it.unidad + ')' : '') }),
+            h('small', { text: it.descripcion }), h('label', { text: 'Valor' }), val, h('label', { text: 'Activo' }), act]));
         });
       }
+    }
+    function guardar() {
+      var lista = pestana === 'cfg' ? Object.keys(cc).map(function (k) { return { clave: k, valor: cc[k] }; })
+        : Object.keys(cp).map(function (k) { var o = cp[k]; o.clave = k; return o; });
+      if (!lista.length) return toast('No hay cambios.');
+      var protegido = pestana === 'cfg' ? cfg.some(function (i) { return cc[i.clave] !== undefined && i.requiereClaveMaestra; }) : !!cp.MODO_FORMAL;
+      (protegido ? pedirClave('Clave maestra') : Promise.resolve('')).then(function (cm) {
+        return api(pestana === 'cfg' ? 'configuracionGuardar' : 'parametrosGuardar', { cambios: lista, claveMaestra: cm });
+      }).then(function () { toast('Guardado'); return api('apariencia'); }).then(function (a) { tema(a); vistaConfig(); })
+        .catch(function (e) { if (e.message !== 'Cancelado') toast(e.message); });
+    }
+    var tabs = h('div', { class: 'pestanas' }, [
+      h('button', { text: 'General', class: 'sec', onclick: function () { pestana = 'cfg'; pintar(); } }),
+      h('button', { text: 'Parámetros laborales', class: 'sec', onclick: function () { pestana = 'par'; pintar(); } })]);
+    v.innerHTML = ''; v.appendChild(volver()); v.appendChild(tabs); v.appendChild(caja);
+    v.appendChild(h('div', { class: 'fila' }, [h('button', { class: 'ok', text: 'Guardar cambios', onclick: guardar })]));
+    pintar();
+  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
+}
 
-      /* ---------- Errores legibles ---------- */
+/* ---------- Crear usuario ---------- */
+function vistaUsuario() {
+  var v = $('vista'); v.innerHTML = 'Cargando…';
+  Promise.all([api('puestosListar'), api('sedesListar')]).then(function (r) {
+    var esCeo = yo.rol === 'CEO';
+    var f = {
+      nombres: h('input', { type: 'text' }), apellidos: h('input', { type: 'text' }), dni: h('input', { type: 'text', inputmode: 'numeric', maxlength: '8' }),
+      rol: h('select', {}, (esCeo ? ['EMPLEADO', 'CAJERO', 'ADMIN', 'CEO'] : ['EMPLEADO', 'CAJERO']).map(function (x) { return h('option', { text: x }); })),
+      puesto: h('select', {}, r[0].map(function (p) { return h('option', { value: p.puestoId, text: p.nombre }); })),
+      sede: h('select', {}, r[1].map(function (s) { return h('option', { value: s.sedeId, text: s.nombre }); })),
+      clave: h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' }),
+      codigo: h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Vacío = automático' }),
+      reservados: h('input', { type: 'password', autocomplete: 'off' })
+    };
+    var resv = h('div', { class: 'oculto' }, [h('label', { text: 'Clave de códigos reservados' }), f.reservados]);
+    f.codigo.addEventListener('input', function () { resv.classList.toggle('oculto', f.codigo.value.trim() === ''); });
+    var msg = h('div', { class: 'msg', role: 'alert' });
+    v.innerHTML = ''; v.appendChild(volver());
+    var cols = [['Nombres', f.nombres], ['Apellidos', f.apellidos], ['DNI (opcional)', f.dni], ['Rol', f.rol], ['Puesto', f.puesto]];
+    if (esCeo) cols.push(['Sede', f.sede]);
+    cols.push(['Clave inicial (' + largo + ' números)', f.clave]);
+    var card = h('div', { class: 'tarjeta', style: 'margin:0 auto' }, [h('h2', { text: 'Crear usuario' })]);
+    cols.forEach(function (c) { card.appendChild(h('label', { text: c[0] })); card.appendChild(c[1]); });
+    if (esCeo) { card.appendChild(h('label', { text: 'Código manual (solo 1 a 9)' })); card.appendChild(f.codigo); card.appendChild(resv); }
+    card.appendChild(msg);
+    card.appendChild(h('div', { class: 'fila' }, [h('button', { class: 'ok', text: 'Crear', onclick: function () {
+      msg.style.color = 'var(--err)'; msg.textContent = '';
+      api('usuariosCrear', { nombres: f.nombres.value, apellidos: f.apellidos.value, dni: f.dni.value, rol: f.rol.value, puestoId: f.puesto.value,
+        sedeId: f.sede.value, claveInicial: f.clave.value, codigoManual: f.codigo.value, claveReservados: f.reservados.value })
+        .then(function (res) { msg.style.color = 'var(--a)'; msg.textContent = 'Creado. Código: ' + res.codigo + '. Deberá cambiar su clave al entrar.'; f.nombres.value = f.apellidos.value = f.dni.value = f.clave.value = f.codigo.value = ''; })
+        .catch(function (e) { msg.textContent = e.message; });
+    } })]));
+    v.appendChild(card);
+  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
+}
 
-      function errorCamara(err) {
-        var n = err && err.name ? err.name : 'Error';
-        if (n === 'NotAllowedError' || n === 'SecurityError') return 'Permiso de cámara denegado o bloqueado (' + n + ').';
-        if (n === 'NotFoundError') return 'Este dispositivo no tiene cámara disponible.';
-        if (n === 'NotReadableError') return 'La cámara está siendo usada por otra aplicación.';
-        if (n === 'OverconstrainedError') return 'La cámara no cumple las condiciones pedidas.';
-        return 'Error de cámara: ' + n + ' - ' + (err && err.message ? err.message : '');
-      }
-
-      function errorGps(err) {
-        if (!err) return 'Error de ubicación desconocido.';
-        if (err.code === 1) return 'Permiso de ubicación denegado o bloqueado.';
-        if (err.code === 2) return 'No se pudo determinar la ubicación. Activa el GPS del celular.';
-        if (err.code === 3) return 'La ubicación tardó demasiado. Sal a un lugar abierto e intenta de nuevo.';
-        return 'Error de ubicación: ' + err.message;
-      }
-
-      /* ---------- Diagnóstico ---------- */
-
-      function fila(nombre, valor, clase) {
-        var li = document.createElement('li');
-        var a = document.createElement('span');
-        a.textContent = nombre;
-        var b = document.createElement('span');
-        b.className = 'estado ' + clase;
-        b.textContent = valor;
-        li.appendChild(a);
-        li.appendChild(b);
-        return li;
-      }
-
-      function ejecutarDiagnostico() {
-        var ul = $('lista-diag');
-        ul.innerHTML = '';
-        var d = {
-          conexionSegura: !!window.isSecureContext,
-          enIframe: estaEnIframe(),
-          apiCamara: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
-          apiGps: !!navigator.geolocation,
-          navegador: navigator.userAgent,
-          pantalla: window.screen.width + 'x' + window.screen.height,
-          enLinea: navigator.onLine
-        };
-        estado.diag = d;
-
-        ul.appendChild(fila('Conexión segura (https)', d.conexionSegura ? 'Sí' : 'No', d.conexionSegura ? 'ok' : 'error'));
-        ul.appendChild(fila('Dentro de un marco (iframe)', d.enIframe ? 'Sí' : 'No', d.enIframe ? 'error' : 'ok'));
-        ul.appendChild(fila('Cámara disponible', d.apiCamara ? 'Sí' : 'No', d.apiCamara ? 'ok' : 'error'));
-        ul.appendChild(fila('GPS disponible', d.apiGps ? 'Sí' : 'No', d.apiGps ? 'ok' : 'error'));
-
-        var liCam = fila('Permiso de cámara', 'Consultando…', 'espera');
-        var liGps = fila('Permiso de ubicación', 'Consultando…', 'espera');
-        ul.appendChild(liCam);
-        ul.appendChild(liGps);
-
-        function consultar(nombre, li, clave) {
-          if (!navigator.permissions || !navigator.permissions.query) {
-            li.lastChild.textContent = 'No se puede consultar';
-            li.lastChild.className = 'estado aviso';
-            d[clave] = 'no_consultable';
-            return;
-          }
-          navigator.permissions.query({ name: nombre }).then(function (p) {
-            d[clave] = p.state;
-            li.lastChild.textContent = p.state === 'granted' ? 'Concedido' : (p.state === 'denied' ? 'Bloqueado' : 'Se preguntará al usarlo');
-            li.lastChild.className = 'estado ' + (p.state === 'granted' ? 'ok' : (p.state === 'denied' ? 'error' : 'aviso'));
-            anotar('Permiso ' + nombre + ' = ' + p.state);
-          }).catch(function () {
-            d[clave] = 'no_consultable';
-            li.lastChild.textContent = 'No se puede consultar';
-            li.lastChild.className = 'estado aviso';
-          });
-        }
-        consultar('camera', liCam, 'permisoCamara');
-        consultar('geolocation', liGps, 'permisoGps');
-        anotar('Diagnóstico: iframe=' + d.enIframe + ', https=' + d.conexionSegura + ', camaraAPI=' + d.apiCamara + ', gpsAPI=' + d.apiGps);
-      }
-
-      /* ---------- Cámara ---------- */
-
-      function activarCamara() {
-        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
-          mostrarResultado('error', 'Este navegador no permite usar la cámara aquí. Usa el Plan B.');
-          anotar('Cámara: API no disponible.');
-          return;
-        }
-        detenerCamara();
-        anotar('Cámara: solicitando permiso…');
-        navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false
-        }).then(function (stream) {
-          estado.stream = stream;
-          var visor = $('visor');
-          visor.innerHTML = '';
-          var video = document.createElement('video');
-          video.setAttribute('playsinline', '');
-          video.muted = true;
-          video.srcObject = stream;
-          visor.appendChild(video);
-          video.play().catch(function () {});
-          $('btn-marcar').disabled = false;
-          $('btn-camara').textContent = 'Reiniciar cámara';
-          anotar('Cámara: ACTIVA (' + (stream.getVideoTracks()[0].label || 'sin nombre') + ').');
-          mostrarResultado('ok', 'Cámara activa. Ahora puedes marcar.');
-        }).catch(function (err) {
-          var msg = errorCamara(err);
-          estado.diag.errorCamara = (err && err.name) || 'desconocido';
-          mostrarResultado('error', msg + ' Usa el Plan B.');
-          anotar('Cámara: FALLO - ' + msg);
-        });
-      }
-
-      function detenerCamara() {
-        if (estado.stream) {
-          estado.stream.getTracks().forEach(function (t) { t.stop(); });
-          estado.stream = null;
-        }
-      }
-
-      function aJpeg(origen, ancho, alto) {
-        var escala = Math.min(1, 640 / ancho);
-        var lienzo = $('lienzo');
-        lienzo.width = Math.round(ancho * escala);
-        lienzo.height = Math.round(alto * escala);
-        lienzo.getContext('2d').drawImage(origen, 0, 0, lienzo.width, lienzo.height);
-        return lienzo.toDataURL('image/jpeg', 0.6);
-      }
-
-      function fotoDeVideo() {
-        var video = $('visor').querySelector('video');
-        if (!video || !video.videoWidth) return null;
-        return aJpeg(video, video.videoWidth, video.videoHeight);
-      }
-
-      function fotoDeArchivo(archivo) {
-        return new Promise(function (resolver, rechazar) {
-          var lector = new FileReader();
-          lector.onerror = function () { rechazar(new Error('No se pudo leer la foto.')); };
-          lector.onload = function () {
-            var img = new Image();
-            img.onerror = function () { rechazar(new Error('La foto no es una imagen válida.')); };
-            img.onload = function () { resolver(aJpeg(img, img.width, img.height)); };
-            img.src = lector.result;
-          };
-          lector.readAsDataURL(archivo);
-        });
-      }
-
-      /* ---------- GPS ---------- */
-
-      function obtenerGps() {
-        return new Promise(function (resolver, rechazar) {
-          if (!navigator.geolocation) { rechazar({ code: 0, message: 'Este navegador no tiene GPS.' }); return; }
-          navigator.geolocation.getCurrentPosition(function (pos) {
-            var g = { lat: pos.coords.latitude, lng: pos.coords.longitude, precision: pos.coords.accuracy };
-            estado.ultimoGps = g;
-            resolver(g);
-          }, rechazar, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
-        });
-      }
-
-      function probarGps() {
-        anotar('GPS: solicitando ubicación…');
-        mostrarResultado('aviso', 'Buscando ubicación…');
-        obtenerGps().then(function (g) {
-          anotar('GPS: OK precisión=' + Math.round(g.precision) + ' m');
-          mostrarResultado('ok', 'Ubicación obtenida. Precisión: ' + Math.round(g.precision) + ' m.');
-        }).catch(function (err) {
-          var msg = errorGps(err);
-          estado.diag.errorGps = err && err.code;
-          anotar('GPS: FALLO - ' + msg);
-          mostrarResultado('error', msg);
-        });
-      }
-
-      /* ---------- Configuración del local ---------- */
-
-      function pintarConfig() {
-        var c = estado.config;
-        if (c && c.local) {
-          $('txt-local').textContent = 'Local calibrado: ' + c.local.lat.toFixed(6) + ', ' + c.local.lng.toFixed(6) + ' (radio ' + c.local.radioM + ' m).';
-          $('radio').value = c.local.radioM;
-          $('precision').value = c.local.precisionMaxM;
-        } else {
-          $('txt-local').textContent = 'Conectado. El local aún no está calibrado.';
-        }
-      }
-
-      function conectar() {
-        $('txt-local').textContent = 'Conectando…';
-        llamar('config').then(function (cfg) {
-          estado.config = cfg;
-          pintarConfig();
-          var desfase = Math.round((Date.now() - cfg.msServidor) / 1000);
-          estado.diag.desfaseRelojSeg = desfase;
-          anotar('Servidor OK. Hora del servidor: ' + cfg.horaServidor + ' (desfase del celular: ' + desfase + ' s).');
-        }).catch(function (err) {
-          $('txt-local').textContent = 'No se pudo conectar.';
-          mostrarResultado('error', err.message);
-          anotar('Servidor: FALLO - ' + err.message);
-        });
-      }
-
-      function calibrarLocal() {
-        anotar('Calibración: obteniendo ubicación…');
-        mostrarResultado('aviso', 'Obteniendo ubicación para calibrar…');
-        obtenerGps().then(function (g) {
-          return llamar('guardarLocal', {
-            lat: g.lat, lng: g.lng,
-            radioM: $('radio').value, precisionMaxM: $('precision').value
-          }).then(function (cfg) {
-            estado.config = cfg;
-            pintarConfig();
-            anotar('Calibración: local guardado.');
-            mostrarResultado('ok', 'Local guardado con esta ubicación.');
-          });
-        }).catch(function (err) {
-          var msg = err && err.code ? errorGps(err) : err.message;
-          anotar('Calibración: FALLO - ' + msg);
-          mostrarResultado('error', msg);
-        });
-      }
-
-      /* ---------- Envío de la marcación ---------- */
-
-      function enviar(metodo, imagen, gps, fallaGps) {
-        var datos = {
-          metodo: metodo,
-          imagenBase64: imagen,
-          lat: gps ? gps.lat : null,
-          lng: gps ? gps.lng : null,
-          precision: gps ? gps.precision : null,
-          msDispositivo: Date.now(),
-          enIframe: estaEnIframe(),
-          userAgent: navigator.userAgent,
-          diagnostico: JSON.stringify(estado.diag) + (fallaGps ? ' | errorGps=' + fallaGps : '')
-        };
-        anotar('Enviando (' + metodo + ')… foto: ' + (imagen ? Math.round(imagen.length * 0.75 / 1024) + ' KB' : 'sin foto'));
-        $('btn-marcar').disabled = true;
-        llamar('registrar', datos).then(function (r) {
-          $('btn-marcar').disabled = !estado.stream;
-          var etiquetas = {
-            OK: ['ok', 'Marcación de prueba correcta. Dentro del local.'],
-            FUERA_DE_RADIO: ['error', 'Fuera del radio del local (' + r.distanciaM + ' m, permitido ' + r.radioM + ' m).'],
-            PRECISION_INSUFICIENTE: ['error', 'El GPS no es lo bastante preciso. Intenta al aire libre.'],
-            LOCAL_NO_CALIBRADO: ['aviso', 'Se guardó la foto, pero falta calibrar el local.'],
-            SIN_GPS: ['error', 'No se obtuvo ubicación. La marcación real sería rechazada.']
-          };
-          var par = etiquetas[r.resultado] || ['aviso', 'Resultado: ' + r.resultado];
-          mostrarResultado(par[0], par[1] + ' Hora del servidor: ' + r.horaServidor + '.');
-          anotar('Servidor: ' + r.resultado + ' | distancia=' + r.distanciaM + ' m | foto=' + (r.fotoGuardada ? r.tamanoKb + ' KB guardada' : 'no') + ' | desfase reloj=' + r.diferenciaSeg + ' s');
-          if (imagen) {
-            var vp = $('vista-previa');
-            vp.src = imagen;
-            vp.style.display = 'block';
-          }
-        }).catch(function (err) {
-          $('btn-marcar').disabled = !estado.stream;
-          mostrarResultado('error', 'No se pudo guardar: ' + err.message);
-          anotar('Servidor: FALLO al guardar - ' + err.message);
-        });
-      }
-
-      function marcarPrueba() {
-        if (!estado.stream) { mostrarResultado('error', 'Primero activa la cámara.'); return; }
-        mostrarResultado('aviso', 'Obteniendo ubicación y foto…');
-        var imagen = fotoDeVideo();
-        if (!imagen) { mostrarResultado('error', 'La cámara aún no entrega imagen. Espera un segundo e intenta de nuevo.'); return; }
-        obtenerGps().then(function (g) {
-          enviar('camara_en_vivo', imagen, g, null);
-        }).catch(function (err) {
-          var msg = errorGps(err);
-          anotar('GPS: FALLO al marcar - ' + msg);
-          enviar('camara_en_vivo', imagen, null, msg);
-        });
-      }
-
-      function alElegirArchivo() {
-        var archivo = $('archivo').files && $('archivo').files[0];
-        if (!archivo) return;
-        mostrarResultado('aviso', 'Procesando foto…');
-        fotoDeArchivo(archivo).then(function (imagen) {
-          obtenerGps().then(function (g) {
-            enviar('input_capture', imagen, g, null);
-          }).catch(function (err) {
-            var msg = errorGps(err);
-            anotar('GPS: FALLO en plan B - ' + msg);
-            enviar('input_capture', imagen, null, msg);
-          });
-        }).catch(function (err) {
-          mostrarResultado('error', err.message);
-          anotar('Plan B: FALLO - ' + err.message);
-        });
-        $('archivo').value = '';
-      }
-
-      /* ---------- Reporte ---------- */
-
-      function copiarReporte() {
-        var texto = $('reporte').textContent;
-        function respaldo() {
-          var area = document.createElement('textarea');
-          area.value = texto;
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.select();
-          try { document.execCommand('copy'); mostrarResultado('ok', 'Reporte copiado.'); }
-          catch (e) { mostrarResultado('error', 'No se pudo copiar. Mantén presionado el texto y cópialo a mano.'); }
-          document.body.removeChild(area);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(texto).then(function () { mostrarResultado('ok', 'Reporte copiado.'); }).catch(respaldo);
-        } else {
-          respaldo();
-        }
-      }
-
-      /* ---------- Inicio ---------- */
-
-      $('btn-diag').addEventListener('click', ejecutarDiagnostico);
-      $('btn-conectar').addEventListener('click', conectar);
-      $('btn-calibrar').addEventListener('click', calibrarLocal);
-      $('btn-camara').addEventListener('click', activarCamara);
-      $('btn-gps').addEventListener('click', probarGps);
-      $('btn-marcar').addEventListener('click', marcarPrueba);
-      $('btn-planb').addEventListener('click', function () { $('archivo').click(); });
-      $('archivo').addEventListener('change', alElegirArchivo);
-      $('btn-copiar').addEventListener('click', copiarReporte);
-      window.addEventListener('pagehide', detenerCamara);
-
-      ejecutarDiagnostico();
-    })();
-  </script>
+/* ---------- Inicio de la página ---------- */
+$('salir').addEventListener('click', function () { salir(); });
+armarTeclado();
+api('apariencia').then(tema).catch(function () {});
+})();
+</script>
 </body>
 </html>
