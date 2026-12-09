@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3B2416">
+<meta name="theme-color" content="#24150E">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Ollumac</title>
+<title>Ollumac ERP</title>
 <style>
 :root{
-  --p:#6B4423;--s:#C8873A;--f:#FBF4EA;--t:#1F130C;--a:#3E7A52;
-  --papel:#FFFDF9;--borde:#E2CEB5;--err:#B3372B;--miel:#E9B872;--cacao:#3B2416;
+  --p:#6B4423;--s:#C8873A;--f:#F7EFE4;--t:#1E130C;--a:#2F7A4D;
+  --papel:#FFFDF9;--sidebar:#24150E;--sidebar-txt:#F7EFE4;--borde:#E3D2BC;
+  --err:#B83529;--suave:#EFE3D3;--sombra:0 8px 24px rgba(30,19,12,.08);
   color-scheme:light
 }
 body.oscuro{
-  --p:#8A5A2F;--s:#D69748;--f:#170E09;--t:#FBF4EA;--a:#4C9A67;
-  --papel:#26170E;--borde:#4B3120;--err:#E05A4D;
+  --p:#8F5D32;--s:#DC9C4B;--f:#140C08;--t:#F7EFE4;--a:#459C68;
+  --papel:#21140D;--sidebar:#190F0A;--sidebar-txt:#F7EFE4;--borde:#442D1E;
+  --err:#E35B4E;--suave:#2E1C12;--sombra:0 8px 24px rgba(0,0,0,.35);
   color-scheme:dark
 }
 *{box-sizing:border-box}
@@ -22,158 +24,225 @@ html,body{margin:0;min-height:100%}
 body{
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:var(--f);color:var(--t);line-height:1.45;
-  padding:env(safe-area-inset-top,0) 0 calc(72px + env(safe-area-inset-bottom,0));
-  transition:background-color .25s ease,color .25s ease
+  transition:background-color .2s ease,color .2s ease
 }
 .marca{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.05em}
 button{
-  font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;min-height:46px;
+  font:inherit;font-weight:600;border:0;border-radius:11px;padding:10px 15px;min-height:42px;
   background:linear-gradient(180deg,var(--s),var(--p));color:#FFFDF9;cursor:pointer;
-  box-shadow:0 4px 12px rgba(31,19,12,.16);transition:transform .12s ease,opacity .2s ease
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 3px 10px rgba(30,19,12,.14);transition:transform .1s ease,opacity .15s ease
 }
 button:active{transform:scale(.97)}
-button.sec{background:transparent;color:var(--t);border:1.5px solid var(--s);box-shadow:none}
-button.ok{background:linear-gradient(180deg,#4B9364,var(--a));color:#fff}
-button:disabled{opacity:.5;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+button.sec{background:var(--papel);color:var(--t);border:1.5px solid var(--borde);box-shadow:none}
+button.sec:hover{border-color:var(--s)}
+button.ok{background:linear-gradient(180deg,#3F9461,var(--a));color:#fff}
+button:disabled{opacity:.48;cursor:not-allowed}
 input,select,textarea{
-  font:inherit;width:100%;padding:11px 12px;border-radius:10px;
+  font:inherit;width:100%;padding:10px 12px;border-radius:10px;
   border:1.5px solid var(--borde);background:var(--papel);color:var(--t)
 }
-label{display:block;font-size:.85rem;font-weight:600;margin-top:10px}
-#login{
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--s);box-shadow:0 0 0 3px rgba(200,135,58,.18)}
+label{display:block;font-size:.82rem;font-weight:700;margin-top:10px;opacity:.88}
+
+/* LOGIN & QUIOSCO */
+#login,#quiosco{
   min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;padding:20px;color:#FFFDF9;position:relative;
-  background:linear-gradient(180deg,rgba(31,19,12,.72),rgba(59,36,22,.84)),url("https://ollumac.github.io/ollumac-sistema/assets/fondo-ollumac.jpeg") center/cover fixed
+  gap:14px;padding:20px;position:relative;
+  background:linear-gradient(180deg,rgba(26,15,10,.76),rgba(48,29,18,.88)),url("https://ollumac.github.io/ollumac-sistema/assets/fondo-ollumac.jpeg") center/cover fixed
 }
-#login h1{margin:0;font-size:2.8rem;text-shadow:0 3px 16px rgba(0,0,0,.45)}
+#login h1{margin:0;font-size:2.7rem;color:#FFFDF9;text-shadow:0 3px 16px rgba(0,0,0,.5)}
 .tarjeta{
   background:var(--papel);color:var(--t);border:1px solid var(--borde);border-radius:18px;
-  padding:18px;width:100%;max-width:460px;box-shadow:0 12px 30px rgba(31,19,12,.14)
+  padding:18px;width:100%;box-shadow:var(--sombra)
 }
 .campo-foco{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:10px 12px;border-radius:12px;border:1.5px solid var(--borde);background:var(--f);cursor:pointer
 }
 .campo-foco.activo{border-color:var(--s);box-shadow:0 0 0 2px rgba(200,135,58,.25)}
-.puntos{display:flex;justify-content:center;gap:10px;margin:12px 0;min-height:20px;flex-wrap:wrap}
-.puntos i{width:15px;height:15px;border-radius:50%;border:2px solid var(--s);transition:background .15s ease,transform .15s ease}
-.puntos i.on{background:var(--s);transform:scale(1.12)}
-.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.teclado button{
-  font-size:1.45rem;min-height:58px;background:var(--papel);color:var(--t);
-  border:1.5px solid var(--borde);box-shadow:0 3px 8px rgba(31,19,12,.08)
+.puntos{display:flex;gap:9px;min-height:18px;align-items:center}
+.puntos i{width:14px;height:14px;border-radius:50%;border:2px solid var(--s)}
+.puntos i.on{background:var(--s)}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.teclado button{font-size:1.35rem;min-height:52px;background:var(--papel);color:var(--t);border:1.5px solid var(--borde);box-shadow:none}
+.msg{min-height:1.3em;text-align:center;font-weight:600;color:var(--err);margin-top:8px;font-size:.9rem}
+
+/* ERP SHELL */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:255px;background:var(--sidebar);color:var(--sidebar-txt);display:flex;flex-direction:column;
+  padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0
 }
-.msg{min-height:1.4em;text-align:center;font-weight:600;color:var(--err);margin-top:8px}
-header.top{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:12px 16px;color:#FFFDF9;background:linear-gradient(90deg,var(--cacao),var(--p));
-  box-shadow:0 4px 16px rgba(31,19,12,.18)
+.sidebar .logo{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.nav-grupo{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.55;margin:16px 10px 6px;font-weight:700}
+.nav-item{
+  width:100%;justify-content:flex-start;background:transparent;color:var(--sidebar-txt);
+  box-shadow:none;padding:10px 12px;min-height:40px;font-size:.9rem;border-radius:10px;opacity:.85
 }
-header.top .marca{font-size:1.5rem}
-main{max-width:960px;margin:0 auto;padding:16px;animation:aparecer .22s ease}
-@keyframes aparecer{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.cuadricula{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.mod{
-  padding:18px;border-radius:16px;background:var(--papel);border:1px solid var(--borde);
-  text-align:left;color:var(--t);min-height:96px;box-shadow:0 6px 16px rgba(31,19,12,.08)
+.nav-item:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav-item.activo{background:linear-gradient(90deg,var(--s),var(--p));color:#fff;opacity:1;font-weight:700}
+.nav-item[disabled]{opacity:.35}
+.contenido-wrap{flex:1;display:flex;flex-direction:column;min-width:0;padding-bottom:74px}
+
+/* TOPBAR & BUSCADOR GLOBAL */
+.topbar{
+  position:sticky;top:0;z-index:6;background:var(--papel);border-bottom:1px solid var(--borde);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between
 }
-.mod small{display:block;opacity:.75;font-weight:400;margin-top:4px}
-.mod[disabled]{opacity:.55}
-.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.buscador-box{position:relative;flex:1;max-width:440px}
+.buscador-box input{padding-left:36px;background:var(--f);border-radius:12px;height:40px}
+.buscador-box svg{position:absolute;left:11px;top:11px;opacity:.55;pointer-events:none}
+.resultados-busqueda{
+  position:absolute;left:0;right:0;top:46px;background:var(--papel);border:1px solid var(--borde);
+  border-radius:14px;box-shadow:0 14px 32px rgba(0,0,0,.22);z-index:20;max-height:320px;overflow-y:auto
+}
+.res-item{
+  padding:10px 14px;border-bottom:1px solid var(--borde);cursor:pointer;display:flex;justify-content:space-between;align-items:center
+}
+.res-item:last-child{border-bottom:0}
+.res-item:hover{background:var(--suave)}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--suave);font-weight:700}
+
+main{max-width:1080px;width:100%;margin:0 auto;padding:18px}
+
+/* DASHBOARD & WIDGETS */
+.hero-dash{
+  background:linear-gradient(120deg,var(--sidebar),var(--p));color:#FFFDF9;
+  border-radius:18px;padding:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;
+  box-shadow:var(--sombra)
+}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.kpi{
+  background:var(--papel);border:1px solid var(--borde);border-radius:16px;padding:15px;
+  display:flex;align-items:center;gap:12px;box-shadow:var(--sombra)
+}
+.kpi-ico{
+  width:44px;height:44px;border-radius:12px;background:var(--suave);color:var(--p);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+.kpi b{font-size:1.35rem;display:block;line-height:1.1}
+.kpi small{opacity:.72;font-size:.8rem}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-top:14px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+
+/* CONTROLES MODERNOS (SEGMENTED & SWITCH) */
+.seg-grupo{display:inline-flex;background:var(--suave);padding:4px;border-radius:12px;gap:4px;width:100%}
+.seg-btn{
+  flex:1;background:transparent;color:var(--t);box-shadow:none;min-height:36px;padding:6px 10px;
+  border-radius:9px;font-size:.85rem;opacity:.75
+}
+.seg-btn.on{background:var(--papel);color:var(--p);opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.switch-wrap{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.switch{
+  width:48px;height:26px;border-radius:99px;background:var(--borde);position:relative;transition:background .2s
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.25)
+}
+.switch.on{background:var(--a)}
+.switch.on::after{transform:translateX(22px)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{
+  background:var(--papel);color:var(--t);border:1.5px solid var(--borde);box-shadow:none;
+  min-height:34px;padding:5px 12px;border-radius:99px;font-size:.82rem
+}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
 .item{
   background:var(--papel);border:1px solid var(--borde);border-radius:14px;
-  padding:12px;margin-top:10px;box-shadow:0 4px 12px rgba(31,19,12,.06)
+  padding:13px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap
 }
-.item b{font-size:.92rem}.item small{display:block;opacity:.78;margin-bottom:6px}
-.pestanas{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
-.pestanas button{flex:1;min-width:120px}
-.barra-nav{
-  position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;gap:6px;
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));
-  background:var(--papel);border-top:1px solid var(--borde);z-index:7
+
+/* NAVEGACION MOVIL */
+.barra-movil{
+  display:none;position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--borde);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0));z-index:7;justify-content:space-around
 }
-.barra-nav button{flex:1;min-height:42px;padding:8px;font-size:.85rem}
+.barra-movil button{flex-direction:column;gap:2px;font-size:.7rem;padding:4px;min-height:46px;background:transparent;color:var(--t);box-shadow:none;flex:1}
+.barra-movil button.on{color:var(--s)}
+
 #toast{
-  position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0));transform:translateX(-50%);
-  background:var(--cacao);color:#FFFDF9;border:1px solid var(--s);padding:12px 18px;
-  border-radius:12px;display:none;z-index:9;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.28)
+  position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:var(--sidebar);color:#fff;
+  border:1px solid var(--s);padding:11px 18px;border-radius:12px;display:none;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3)
 }
-#modal{position:fixed;inset:0;background:rgba(15,9,5,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
-h2{font-family:Georgia,serif;margin:6px 0 10px}
+#modal{position:fixed;inset:0;background:rgba(15,9,5,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:25}
 .oculto{display:none!important}
-@media (min-width:860px){
-  .barra-nav{display:none}
-  body{padding-bottom:24px}
+@media(max-width:860px){
+  .sidebar{display:none}
+  .barra-movil{display:flex}
+}
+@media(min-width:861px){
+  .contenido-wrap{padding-bottom:24px}
 }
 </style>
 </head>
 <body>
 
+<!-- ==================== LOGIN ==================== -->
 <section id="login">
   <h1 class="marca" id="marca">Ollumac</h1>
-  <div class="tarjeta">
+  <div class="tarjeta" style="max-width:420px">
     <div class="fila" style="margin-top:0">
       <button type="button" class="sec" id="btnRapidoAsistencia" style="flex:1">Asistencia rápida</button>
-      <button type="button" id="btnModoOscuro" class="sec" aria-label="Cambiar tema claro u oscuro">Tema</button>
+      <button type="button" id="btnModoOscuro" class="sec">Tema</button>
     </div>
-
-    <label>1. Código (4 dígitos)</label>
-    <div class="campo-foco activo" id="cajaCod" role="button" tabindex="0" aria-label="Seleccionar campo de código">
-      <span id="cod">Sin código</span>
-      <small>Toca los números</small>
+    <label>1. Código de usuario (4 dígitos)</label>
+    <div class="campo-foco activo" id="cajaCod" role="button" tabindex="0">
+      <b id="cod" style="font-size:1.15rem">Sin código</b>
+      <small>Teclado táctil</small>
     </div>
-
     <label>2. Clave de acceso</label>
-    <div class="campo-foco" id="cajaPin" role="button" tabindex="0" aria-label="Seleccionar campo de clave">
-      <div class="puntos" id="puntos" style="margin:0"></div>
+    <div class="campo-foco" id="cajaPin" role="button" tabindex="0">
+      <div class="puntos" id="puntos"></div>
       <small id="infoLargo">5 dígitos</small>
     </div>
-
     <div class="teclado" id="teclado" style="margin-top:12px"></div>
-    <div class="fila">
-      <button type="button" class="ok" id="btnEntrar" style="flex:1">Ingresar</button>
-    </div>
+    <div class="fila"><button type="button" class="ok" id="btnEntrar" style="flex:1">Ingresar al sistema</button></div>
     <div class="msg" id="msgLogin" role="alert"></div>
   </div>
 </section>
 
-<section id="quiosco" class="oculto" style="min-height:100vh;padding:18px;display:flex;align-items:center;justify-content:center">
-  <div class="tarjeta" style="max-width:500px">
+<!-- ==================== QUIOSCO CAMARA + GPS ==================== -->
+<section id="quiosco" class="oculto">
+  <div class="tarjeta" style="max-width:480px">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="margin:0">Asistencia rápida</h2>
-      <button type="button" class="sec" id="btnCerrarQuiosco" style="min-height:38px;padding:6px 12px">Volver</button>
+      <h2 class="marca" style="margin:0">Marcación en vivo</h2>
+      <button type="button" class="sec" id="btnCerrarQuiosco" style="min-height:36px;padding:6px 12px">Volver</button>
     </div>
-    <video id="videoCam" autoplay playsinline muted style="width:100%;border-radius:12px;margin-top:10px;background:#1F130C;max-height:260px;object-fit:cover"></video>
-    <div id="estadoGps" style="font-size:.85rem;margin-top:6px;opacity:.85">Buscando ubicación GPS…</div>
+    <video id="videoCam" autoplay playsinline muted style="width:100%;border-radius:12px;margin-top:10px;background:#1A0F0A;max-height:250px;object-fit:cover"></video>
+    <div id="estadoGps" style="font-size:.83rem;margin-top:6px;font-weight:600">Buscando ubicación GPS…</div>
     <div class="fila">
       <div style="flex:1"><label style="margin-top:0">Código (4 dígitos)</label><input id="qCod" inputmode="numeric" maxlength="4" autocomplete="off"></div>
       <div style="flex:1"><label style="margin-top:0">Clave</label><input id="qPin" type="password" inputmode="numeric" maxlength="5" autocomplete="off"></div>
     </div>
-    <div class="fila">
-      <button type="button" class="ok" id="btnMarcarAhora" style="flex:1">Tomar foto y marcar</button>
-    </div>
+    <div class="fila"><button type="button" class="ok" id="btnMarcarAhora" style="flex:1">Tomar foto y marcar</button></div>
     <div class="msg" id="msgQuiosco" role="alert"></div>
   </div>
 </section>
 
-<section id="app" class="oculto">
-  <header class="top">
-    <span class="marca" id="marca2">Ollumac</span>
-    <span>
-      <span id="quien"></span>
-      <button type="button" class="sec" id="btnOscuroApp" style="color:#FFFDF9;border-color:#E9B872;padding:8px 10px;min-height:38px">Tema</button>
-      <button type="button" class="sec" id="salir" style="color:#FFFDF9;border-color:#FFFDF9;padding:8px 10px;min-height:38px">Salir</button>
-    </span>
-  </header>
-  <main id="vista"></main>
-  <nav class="barra-nav" aria-label="Navegación rápida">
-    <button type="button" class="sec" id="btnNavInicio">Inicio</button>
-    <button type="button" class="sec" id="btnNavSalir">Salir</button>
-  </nav>
+<!-- ==================== ERP MODULAR ==================== -->
+<section id="app" class="oculto shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="contenido-wrap">
+    <header class="topbar">
+      <div class="buscador-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="buscadorGlobal" type="search" placeholder="Buscar módulo, turnos, claves, IGV, permisos…" autocomplete="off">
+        <div id="resBusqueda" class="resultados-busqueda oculto"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="quien" style="font-size:.85rem;font-weight:700"></span>
+        <button type="button" class="sec" id="btnOscuroApp" style="min-height:36px;padding:6px 10px">Tema</button>
+        <button type="button" class="sec" id="salir" style="min-height:36px;padding:6px 10px">Salir</button>
+      </div>
+    </header>
+    <main id="vista"></main>
+  </div>
+  <nav class="barra-movil" id="barraMovil"></nav>
 </section>
 
-<div id="modal"><div class="tarjeta" id="modalCaja"></div></div>
+<div id="modal"><div class="tarjeta" id="modalCaja" style="max-width:420px"></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -181,13 +250,25 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
 'use strict';
 var URL_API = 'https://script.google.com/macros/s/AKfycbzHi6A2O0Opxd1DocXUE7zLmkYoFzmrZmK3YsBZtSLYUvdAs6tAqjioarOV3b0-RIt7Iw/exec';
 var token = null, yo = null, permisos = {}, idle = null, pin = '', codigoNum = '', destinoTeclado = 'cod', largoCodigo = 4, largo = 5, ocupado = false;
-var streamCam = null, gpsActual = null;
+var streamCam = null, gpsActual = null, rutaActual = 'dashboard', relojTimer = null;
 var $ = function (i) { return document.getElementById(i); };
+
+/* ---------- ICONOS SVG LIMPIOS ---------- */
+var ICO = {
+  dash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+  reloj: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  sede: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
+  shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  cfg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  cash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>'
+};
 
 function h(tag, attrs, hijos) {
   var e = document.createElement(tag);
   Object.keys(attrs || {}).forEach(function (k) {
     if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
     else if (k === 'class') e.className = attrs[k];
     else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
     else e.setAttribute(k, attrs[k]);
@@ -195,7 +276,7 @@ function h(tag, attrs, hijos) {
   (hijos || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
   return e;
 }
-function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, 3500); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, 3400); }
 
 function api(accion, datos) {
   if (URL_API.indexOf('https://script.google.com/') !== 0) return Promise.reject(new Error('Falta pegar la URL /exec en index.html.'));
@@ -219,35 +300,25 @@ function tema(a) {
   if (a.colorFondo) s.setProperty('--f', a.colorFondo);
   if (a.colorTexto) s.setProperty('--t', a.colorTexto);
   if (a.colorAcento) s.setProperty('--a', a.colorAcento);
-  if (a.claveLargo && Number(a.claveLargo) >= 4) {
-    largo = Number(a.claveLargo);
-    $('infoLargo').textContent = largo + ' dígitos';
-    armarTeclado();
-  }
+  if (a.claveLargo && Number(a.claveLargo) >= 4) { largo = Number(a.claveLargo); $('infoLargo').textContent = largo + ' dígitos'; armarTeclado(); }
   $('marca').textContent = a.marca || 'Ollumac';
-  $('marca2').textContent = a.marca || 'Ollumac';
   if (a.fondoLoginUrl && a.fondoLoginUrl.indexOf('https://') === 0) {
-    $('login').style.background = 'linear-gradient(180deg,rgba(31,19,12,.72),rgba(59,36,22,.84)),url("' + a.fondoLoginUrl + '") center/cover fixed';
-  }
-  if (a.fondoInteriorUrl && a.fondoInteriorUrl.indexOf('https://') === 0) {
-    document.body.style.background = 'url("' + a.fondoInteriorUrl + '") center/cover fixed';
+    $('login').style.background = 'linear-gradient(180deg,rgba(26,15,10,.76),rgba(48,29,18,.88)),url("' + a.fondoLoginUrl + '") center/cover fixed';
   }
 }
 
 function alternarOscuro() {
   document.body.classList.toggle('oscuro');
-  toast(document.body.classList.contains('oscuro') ? 'Modo oscuro activado' : 'Modo claro activado');
+  toast(document.body.classList.contains('oscuro') ? 'Tema oscuro' : 'Tema claro');
 }
 
-/* ---------- Teclado numérico en pantalla (código 4 dígitos + clave 5 dígitos) ---------- */
+/* ---------- TECLADO NUMERICO LOGIN ---------- */
 function seleccionarCampo(campo) {
   destinoTeclado = campo;
   $('cajaCod').classList.toggle('activo', campo === 'cod');
   $('cajaPin').classList.toggle('activo', campo === 'pin');
 }
-function pintarCodigo() {
-  $('cod').textContent = codigoNum || 'Sin código';
-}
+function pintarCodigo() { $('cod').textContent = codigoNum || 'Sin código'; }
 function pintarPuntos() {
   var p = $('puntos'); p.innerHTML = '';
   for (var i = 0; i < largo; i++) p.appendChild(h('i', { class: i < pin.length ? 'on' : '' }));
@@ -257,7 +328,6 @@ function armarTeclado() {
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '←'].forEach(function (k) {
     t.appendChild(h('button', {
       type: 'button', text: k,
-      'aria-label': k === 'C' ? 'Limpiar' : k === '←' ? 'Borrar' : k,
       onclick: function () {
         if (ocupado) return;
         if (destinoTeclado === 'cod') {
@@ -276,27 +346,24 @@ function armarTeclado() {
       }
     }));
   });
-  pintarCodigo();
-  pintarPuntos();
+  pintarCodigo(); pintarPuntos();
 }
 
 function entrar() {
-  if (!codigoNum) { $('msgLogin').textContent = 'Ingresa tu código en el teclado.'; seleccionarCampo('cod'); return; }
+  if (!codigoNum) { $('msgLogin').textContent = 'Ingresa tu código.'; seleccionarCampo('cod'); return; }
   if (!pin) { $('msgLogin').textContent = 'Ingresa tu clave.'; seleccionarCampo('pin'); return; }
-  ocupado = true; $('msgLogin').textContent = 'Ingresando…'; $('msgLogin').style.color = 'inherit';
+  ocupado = true; $('msgLogin').textContent = 'Verificando acceso…';
   api('login', { usuario: codigoNum, clave: pin }).then(function (r) {
     token = r.token; yo = r.usuario; tema(r.apariencia); pin = ''; codigoNum = ''; pintarCodigo(); pintarPuntos(); $('msgLogin').textContent = '';
     return api('miSesion');
   }).then(function (s) {
     permisos = {}; s.permisos.forEach(function (p) { var x = p.split('|'); permisos[x[0] + '|' + x[1]] = x[2]; });
     $('login').classList.add('oculto'); $('app').classList.remove('oculto'); $('quien').textContent = yo.nombres + ' · ' + yo.rol;
-    activarInactividad();
+    activarInactividad(); armarMenuERP();
     if (s.debeCambiarClave) return vistaCambio();
     if (s.requiereConsentimiento) return vistaConsentimiento();
-    vistaInicio();
-  }).catch(function (e) {
-    pin = ''; pintarPuntos(); $('msgLogin').style.color = 'var(--err)'; $('msgLogin').textContent = e.message;
-  }).then(function () { ocupado = false; });
+    navegar('dashboard');
+  }).catch(function (e) { pin = ''; pintarPuntos(); $('msgLogin').textContent = e.message; }).then(function () { ocupado = false; });
 }
 
 function salir(mensaje) {
@@ -305,434 +372,459 @@ function salir(mensaje) {
     fetch(URL_API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'cerrarSesion', token: t }) }).catch(function () {});
   }
   token = null; yo = null; permisos = {}; pin = ''; codigoNum = ''; pintarCodigo(); pintarPuntos(); seleccionarCampo('cod');
-  clearTimeout(idle); $('app').classList.add('oculto'); $('login').classList.remove('oculto'); $('vista').innerHTML = '';
-  $('msgLogin').style.color = 'var(--err)'; $('msgLogin').textContent = typeof mensaje === 'string' ? mensaje : '';
+  clearTimeout(idle); clearInterval(relojTimer);
+  $('app').classList.add('oculto'); $('login').classList.remove('oculto'); $('vista').innerHTML = '';
+  $('msgLogin').textContent = typeof mensaje === 'string' ? mensaje : '';
 }
 
 function activarInactividad() {
-  var reiniciar = function () { clearTimeout(idle); if (token) idle = setTimeout(function () { salir('Sesión cerrada por inactividad.'); }, 120000); };
+  var reiniciar = function () { clearTimeout(idle); if (token) idle = setTimeout(function () { salir('Sesión cerrada por inactividad.'); }, 180000); };
   ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, reiniciar, true); });
   reiniciar();
 }
 
-/* ---------- Pantallas obligatorias ---------- */
-function vistaCambio() {
-  var v = $('vista'); v.innerHTML = '';
-  var a = h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' });
-  var n = h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' });
-  var r = h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' });
-  var msg = h('div', { class: 'msg', role: 'alert' });
-  v.appendChild(h('div', { class: 'tarjeta', style: 'margin:0 auto' }, [
-    h('h2', { text: 'Crea tu clave' }),
-    h('p', { text: 'Por seguridad debes cambiar tu clave inicial. Usa ' + largo + ' números.' }),
-    h('label', { text: 'Clave actual' }), a,
-    h('label', { text: 'Clave nueva' }), n,
-    h('label', { text: 'Repite la clave nueva' }), r, msg,
-    h('div', { class: 'fila' }, [h('button', { class: 'ok', text: 'Guardar clave', onclick: function () {
-      if (n.value !== r.value) { msg.textContent = 'Las claves nuevas no coinciden.'; return; }
-      api('cambiarClave', { claveActual: a.value, claveNueva: n.value }).then(function () {
-        toast('Clave cambiada'); return api('miSesion');
-      }).then(function (s) { if (s.requiereConsentimiento) vistaConsentimiento(); else vistaInicio(); })
-        .catch(function (e) { msg.textContent = e.message; });
-    } })])
-  ]));
+/* ---------- ARQUITECTURA DE MENUS Y BUSCADOR GLOBAL ---------- */
+function puede(m, a) { return !!permisos[m + '|' + a]; }
+
+var CATALOGO_RUTAS = [
+  { id: 'dashboard', grupo: 'Principal', titulo: 'Dashboard', desc: 'Resumen, reloj y accesos', ico: ICO.dash, ok: function () { return true; }, fn: vistaDashboard, tags: 'inicio resumen hoy reloj' },
+  { id: 'turnos', grupo: 'Personal y Turnos', titulo: 'Turnos y Horarios', desc: 'Programar turnos partidos/corridos', ico: ICO.reloj, ok: function () { return puede('ASISTENCIA', 'VER'); }, fn: vistaTurnos, tags: 'turnos horario partido corrido cocina azafata marcacion' },
+  { id: 'personal', grupo: 'Personal y Turnos', titulo: 'Equipo y Claves', desc: 'Alta de personal y reset de clave', ico: ICO.users, ok: function () { return puede('PERSONAL', 'CREAR') || puede('PERSONAL', 'EDITAR'); }, fn: vistaPersonal, tags: 'personal empleados crear usuario clave pin' },
+  { id: 'sedes', grupo: 'Administración', titulo: 'Sedes, GPS e IGV', desc: 'Locales, radio y tributación', ico: ICO.sede, ok: function () { return puede('SEDES', 'VER'); }, fn: vistaSedes, tags: 'sedes monzon canete gps radio igv exonerado' },
+  { id: 'config', grupo: 'Administración', titulo: 'Configuración ERP', desc: 'Reglas, bonos, tardanzas, tema', ico: ICO.cfg, ok: function () { return puede('CONFIGURACION', 'VER'); }, fn: vistaConfig, tags: 'configuracion parametros laborales bonos tardanzas tolerancia colores' },
+  { id: 'permisos', grupo: 'Administración', titulo: 'Roles y Permisos', desc: 'Matriz de seguridad por rol', ico: ICO.shield, ok: function () { return puede('CONFIGURACION', 'VER') && yo.rol === 'CEO'; }, fn: vistaPermisos, tags: 'permisos roles seguridad ceo admin cajero empleado' },
+  { id: 'planilla', grupo: 'Operaciones (Pronto)', titulo: 'Planilla Semanal', desc: 'Fase 4 · Pagos jueves a miércoles', ico: ICO.cash, ok: function () { return puede('PLANILLA', 'VER'); }, fn: null, tags: 'planilla sueldo pago semanal' }
+];
+
+function armarMenuERP() {
+  var sb = $('sidebar'); sb.innerHTML = '';
+  sb.appendChild(h('div', { class: 'logo' }, [h('span', { class: 'marca', style: 'font-size:1.4rem', text: 'Ollumac ERP' })]));
+
+  var grupos = {};
+  CATALOGO_RUTAS.forEach(function (r) {
+    if (!r.ok()) return;
+    if (!grupos[r.grupo]) grupos[r.grupo] = [];
+    grupos[r.grupo].push(r);
+  });
+
+  Object.keys(grupos).forEach(function (g) {
+    sb.appendChild(h('div', { class: 'nav-grupo', text: g }));
+    grupos[g].forEach(function (r) {
+      var btn = h('button', {
+        type: 'button', class: 'nav-item', 'data-ruta': r.id,
+        html: r.ico + '<span>' + r.titulo + '</span>',
+        onclick: function () { if (r.fn) navegar(r.id); else toast('Disponible en la siguiente fase.'); }
+      });
+      if (!r.fn) btn.disabled = true;
+      sb.appendChild(btn);
+    });
+  });
+
+  // Barra movil inferior (4 accesos principales)
+  var bm = $('barraMovil'); bm.innerHTML = '';
+  ['dashboard', 'turnos', 'personal', 'config'].forEach(function (id) {
+    var r = CATALOGO_RUTAS.filter(function (x) { return x.id === id && x.ok(); })[0];
+    if (!r) return;
+    bm.appendChild(h('button', {
+      type: 'button', 'data-ruta': r.id,
+      html: r.ico + '<span>' + r.titulo.split(' ')[0] + '</span>',
+      onclick: function () { navegar(r.id); }
+    }));
+  });
 }
 
-function vistaConsentimiento() {
-  api('consentimientoTexto').then(function (c) {
-    var v = $('vista'); v.innerHTML = '';
-    v.appendChild(h('div', { class: 'tarjeta', style: 'margin:0 auto;max-width:600px' }, [
-      h('h2', { text: 'Uso de tu foto y ubicación' }), h('p', { text: c.texto }),
-      h('div', { class: 'fila' }, [
-        h('button', { class: 'ok', text: 'Acepto', onclick: function () {
-          api('aceptarConsentimiento', { version: c.version }).then(vistaInicio).catch(function (e) { toast(e.message); });
-        } }),
-        h('button', { class: 'sec', text: 'No acepto', onclick: function () { salir(); } })
+function navegar(id, filtroExtra) {
+  var r = CATALOGO_RUTAS.filter(function (x) { return x.id === id; })[0];
+  if (!r || !r.fn) return;
+  rutaActual = id;
+  document.querySelectorAll('[data-ruta]').forEach(function (el) {
+    el.classList.toggle('activo', el.getAttribute('data-ruta') === id);
+    el.classList.toggle('on', el.getAttribute('data-ruta') === id);
+  });
+  $('resBusqueda').classList.add('oculto');
+  $('buscadorGlobal').value = '';
+  r.fn(filtroExtra || '');
+}
+
+/* Buscador global tipo Android */
+$('buscadorGlobal').addEventListener('input', function () {
+  var q = this.value.trim().toLowerCase();
+  var box = $('resBusqueda'); box.innerHTML = '';
+  if (!q) { box.classList.add('oculto'); return; }
+  var hits = CATALOGO_RUTAS.filter(function (r) {
+    return r.ok() && r.fn && (r.titulo.toLowerCase().indexOf(q) !== -1 || r.desc.toLowerCase().indexOf(q) !== -1 || r.tags.indexOf(q) !== -1);
+  });
+  if (!hits.length) {
+    box.appendChild(h('div', { class: 'res-item' }, [h('span', { text: 'Sin coincidencias para "' + q + '"' })]));
+  } else {
+    hits.forEach(function (r) {
+      box.appendChild(h('div', {
+        class: 'res-item',
+        onclick: function () { navegar(r.id, r.id === 'config' ? q : ''); }
+      }, [
+        h('div', {}, [h('b', { text: r.titulo }), h('small', { style: 'display:block;opacity:.75', text: r.desc })]),
+        h('span', { class: 'badge', text: r.grupo })
+      ]));
+    });
+  }
+  box.classList.remove('oculto');
+});
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.buscador-box')) $('resBusqueda').classList.add('oculto');
+});
+
+/* ---------- 1. DASHBOARD EJECUTIVO ---------- */
+function vistaDashboard() {
+  var v = $('vista'); v.innerHTML = 'Cargando panel…';
+  var hoy = new Date().toISOString().slice(0, 10);
+  Promise.all([api('personalListar'), api('turnosListar', { fecha: hoy }), api('sedesListar')]).then(function (r) {
+    var activos = r[0].filter(function (p) { return p.estado === 'ACTIVO'; });
+    var turnosHoy = r[1];
+    var sedes = r[2];
+
+    var relojEl = h('div', { style: 'font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums' });
+    var fechaEl = h('div', { style: 'font-size:.88rem;opacity:.85' });
+    function actualizarReloj() {
+      var ahora = new Date();
+      relojEl.textContent = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      fechaEl.textContent = ahora.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    actualizarReloj(); clearInterval(relojTimer); relojTimer = setInterval(actualizarReloj, 1000);
+
+    v.innerHTML = '';
+    v.appendChild(h('div', { class: 'hero-dash' }, [
+      h('div', {}, [
+        h('small', { style: 'opacity:.8', text: 'PANEL DE CONTROL · ' + (sedes[0] ? sedes[0].nombre : 'OLLUMAC') }),
+        h('h2', { class: 'marca', style: 'margin:4px 0;font-size:1.65rem', text: 'Bienvenido, ' + yo.nombres }),
+        fechaEl
+      ]),
+      h('div', { style: 'text-align:right' }, [relojEl, h('small', { style: 'opacity:.8', text: 'Hora local Perú' })])
+    ]));
+
+    v.appendChild(h('div', { class: 'kpis' }, [
+      h('div', { class: 'kpi' }, [h('div', { class: 'kpi-ico', html: ICO.users }), h('div', {}, [h('b', { text: String(activos.length) }), h('small', { text: 'Colaboradores activos' })])]),
+      h('div', { class: 'kpi' }, [h('div', { class: 'kpi-ico', html: ICO.reloj }), h('div', {}, [h('b', { text: String(turnosHoy.length) }), h('small', { text: 'Tramos programados hoy' })])]),
+      h('div', { class: 'kpi' }, [h('div', { class: 'kpi-ico', html: ICO.sede }), h('div', {}, [h('b', { text: sedes[0] ? sedes[0].igvModo : 'ACTIVA' }), h('small', { text: sedes[0] ? sedes[0].nombre : 'Sede principal' })])])
+    ]));
+
+    v.appendChild(h('div', { class: 'grid-2' }, [
+      h('div', { class: 'tarjeta' }, [
+        h('h3', { style: 'margin-top:0', text: 'Acciones rápidas' }),
+        h('div', { class: 'fila' }, [
+          h('button', { type: 'button', class: 'ok', html: ICO.reloj + '<span>Programar turnos</span>', onclick: function () { navegar('turnos'); } }),
+          h('button', { type: 'button', class: 'sec', html: ICO.users + '<span>Personal y claves</span>', onclick: function () { navegar('personal'); } }),
+          h('button', { type: 'button', class: 'sec', html: ICO.cfg + '<span>Reglas y bonos</span>', onclick: function () { navegar('config'); } })
+        ])
+      ]),
+      h('div', { class: 'tarjeta' }, [
+        h('h3', { style: 'margin-top:0', text: 'Estado de la jornada (' + hoy + ')' }),
+        turnosHoy.length
+          ? h('p', { text: 'Hay ' + turnosHoy.length + ' tramo(s) programado(s) hoy. Usa el modo Quiosco en la tablet de entrada para registrar fotos y GPS.' })
+          : h('p', { text: 'Aún no hay turnos cargados para hoy. Entra a Turnos y Horarios para asignar los tramos de tu equipo.' })
       ])
     ]));
-  }).catch(function (e) { toast(e.message); });
+  }).catch(function (e) { v.innerHTML = ''; toast(e.message); });
 }
 
-/* ---------- Inicio y módulos ---------- */
-function puede(m, a) { return !!permisos[m + '|' + a]; }
-function volver() { return h('button', { type: 'button', class: 'sec', text: '← Inicio', onclick: vistaInicio }); }
-
-function vistaInicio() {
-  var v = $('vista'); v.innerHTML = '';
-  v.appendChild(h('h2', { text: 'Hola, ' + yo.nombres }));
-  var g = h('div', { class: 'cuadricula' });
-  var mods = [
-    ['Configuración', 'Reglas, bonos, colores', puede('CONFIGURACION', 'VER'), vistaConfig],
-    ['Crear usuario', 'Alta y restablecer clave', puede('PERSONAL', 'CREAR') || puede('PERSONAL', 'EDITAR'), vistaUsuario],
-    ['Sedes e IGV', 'Locales, GPS y tributación', puede('SEDES', 'VER'), vistaSedes],
-    ['Permisos', 'Accesos por rol', puede('CONFIGURACION', 'VER') && yo.rol === 'CEO', vistaPermisos],
-    ['Asistencia', 'Turnos y marcación', puede('ASISTENCIA', 'VER'), vistaAsistencia],
-    ['Planilla', 'Pago semanal', puede('PLANILLA', 'VER'), null],
-    ['Finanzas', 'Caja y gastos', puede('FINANZAS', 'VER'), null],
-    ['Proveedores', 'Compras y precios', puede('PROVEEDORES', 'VER'), null]
-  ];
-  mods.forEach(function (m) {
-    if (!m[2]) return;
-    var atributos = { class: 'mod', type: 'button' };
-    if (m[3]) atributos.onclick = m[3]; else atributos.disabled = 'disabled';
-    g.appendChild(h('button', atributos, [m[0], h('small', { text: m[3] ? m[1] : 'Fase siguiente' })]));
-  });
-  v.appendChild(g);
-}
-
-function pedirClave(titulo) {
-  return new Promise(function (ok, no) {
-    var i = h('input', { type: 'password', autocomplete: 'off' });
-    var cerrar = function () { $('modal').style.display = 'none'; };
-    var c = $('modalCaja'); c.innerHTML = '';
-    c.appendChild(h('h2', { text: titulo })); c.appendChild(i);
-    c.appendChild(h('div', { class: 'fila' }, [
-      h('button', { type: 'button', class: 'ok', text: 'Confirmar', onclick: function () { cerrar(); ok(i.value); } }),
-      h('button', { type: 'button', class: 'sec', text: 'Cancelar', onclick: function () { cerrar(); no(new Error('Cancelado')); } })
-    ]));
-    $('modal').style.display = 'flex'; i.focus();
-  });
-}
-
-function campo(it, alCambiar) {
-  var e, ini = it.valor;
-  if (it.tipo === 'si_no') e = h('select', {}, [h('option', { text: 'SI' }), h('option', { text: 'NO' })]);
-  else if (it.tipo === 'dia') e = h('select', {}, ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'].map(function (d) { return h('option', { text: d }); }));
-  else if (it.tipo === 'color') e = h('input', { type: 'color' });
-  else if (it.tipo === 'hora') e = h('input', { type: 'time' });
-  else if (it.tipo === 'numero') e = h('input', { type: 'number', step: 'any', inputmode: 'decimal' });
-  else e = it.valor.length > 90 ? h('textarea', { rows: '4' }) : h('input', { type: 'text' });
-  e.value = ini;
-  if (it.soloSistema) e.disabled = true;
-  e.addEventListener('change', function () { alCambiar(e.value, e.value !== ini); });
-  return e;
-}
-
-function vistaConfig() {
-  var v = $('vista'); v.innerHTML = 'Cargando…';
-  Promise.all([api('configuracionListar'), api('parametrosListar')]).then(function (r) {
-    var cfg = r[0], par = r[1], cc = {}, cp = {}, pestana = 'cfg';
-    var caja = h('div');
-    function pintar() {
-      caja.innerHTML = '';
-      if (pestana === 'cfg') {
-        var cat = '';
-        cfg.forEach(function (it) {
-          if (it.categoria !== cat) { cat = it.categoria; caja.appendChild(h('h2', { text: cat })); }
-          caja.appendChild(h('div', { class: 'item' }, [
-            h('b', { text: it.clave + (it.requiereClaveMaestra ? ' 🔒' : '') }),
-            h('small', { text: it.descripcion }),
-            campo(it, function (val, cambio) { if (cambio) cc[it.clave] = val; else delete cc[it.clave]; })
-          ]));
-        });
-      } else {
-        caja.appendChild(h('p', { text: 'Cada beneficio tiene su propio interruptor. Valida los criterios con tu contador.' }));
-        par.forEach(function (it) {
-          var act = h('select', {}, [h('option', { text: 'SI' }), h('option', { text: 'NO' })]); act.value = it.activo;
-          var val = h('input', { type: 'text' }); val.value = it.valor;
-          var m = function () {
-            var o = {};
-            if (act.value !== it.activo) o.activo = act.value;
-            if (val.value !== it.valor) o.valor = val.value;
-            if (Object.keys(o).length) cp[it.clave] = o; else delete cp[it.clave];
-          };
-          act.addEventListener('change', m); val.addEventListener('change', m);
-          caja.appendChild(h('div', { class: 'item' }, [
-            h('b', { text: it.clave + (it.requiereClaveMaestra ? ' 🔒' : '') + (it.unidad ? ' (' + it.unidad + ')' : '') }),
-            h('small', { text: it.descripcion }),
-            h('label', { text: 'Valor' }), val,
-            h('label', { text: 'Activo' }), act
-          ]));
-        });
-      }
-    }
-    function guardar() {
-      var lista = pestana === 'cfg'
-        ? Object.keys(cc).map(function (k) { return { clave: k, valor: cc[k] }; })
-        : Object.keys(cp).map(function (k) { var o = cp[k]; o.clave = k; return o; });
-      if (!lista.length) return toast('No hay cambios.');
-      var protegido = pestana === 'cfg' ? cfg.some(function (i) { return cc[i.clave] !== undefined && i.requiereClaveMaestra; }) : !!cp.MODO_FORMAL;
-      (protegido ? pedirClave('Clave maestra') : Promise.resolve('')).then(function (cm) {
-        return api(pestana === 'cfg' ? 'configuracionGuardar' : 'parametrosGuardar', { cambios: lista, claveMaestra: cm });
-      }).then(function () { toast('Guardado'); return api('apariencia'); }).then(function (a) { tema(a); vistaConfig(); })
-        .catch(function (e) { if (e.message !== 'Cancelado') toast(e.message); });
-    }
-    var tabs = h('div', { class: 'pestanas' }, [
-      h('button', { type: 'button', text: 'General', class: 'sec', onclick: function () { pestana = 'cfg'; pintar(); } }),
-      h('button', { type: 'button', text: 'Parámetros laborales', class: 'sec', onclick: function () { pestana = 'par'; pintar(); } })
-    ]);
-    v.innerHTML = ''; v.appendChild(volver()); v.appendChild(tabs); v.appendChild(caja);
-    v.appendChild(h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'ok', text: 'Guardar cambios', onclick: guardar })]));
-    pintar();
-  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
-}
-
-function vistaUsuario() {
-  var v = $('vista'); v.innerHTML = 'Cargando…';
-  Promise.all([api('puestosListar'), api('sedesListar')]).then(function (r) {
-    var esCeo = yo.rol === 'CEO';
-    var f = {
-      nombres: h('input', { type: 'text' }),
-      apellidos: h('input', { type: 'text' }),
-      dni: h('input', { type: 'text', inputmode: 'numeric', maxlength: '8' }),
-      rol: h('select', {}, (esCeo ? ['EMPLEADO', 'CAJERO', 'ADMIN', 'CEO'] : ['EMPLEADO', 'CAJERO']).map(function (x) { return h('option', { text: x }); })),
-      puesto: h('select', {}, r[0].map(function (p) { return h('option', { value: p.puestoId, text: p.nombre }); })),
-      sede: h('select', {}, r[1].map(function (s) { return h('option', { value: s.sedeId, text: s.nombre }); })),
-      clave: h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' }),
-      codigo: h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Vacío = automático' }),
-      reservados: h('input', { type: 'password', autocomplete: 'off' }),
-      codReset: h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Ej. 0010' }),
-      claveReset: h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo), autocomplete: 'off' })
-    };
-    var resv = h('div', { class: 'oculto' }, [h('label', { text: 'Clave de códigos reservados' }), f.reservados]);
-    f.codigo.addEventListener('input', function () { resv.classList.toggle('oculto', f.codigo.value.trim() === ''); });
-    var msg = h('div', { class: 'msg', role: 'alert' });
-
-    var cols = [['Nombres', f.nombres], ['Apellidos', f.apellidos], ['DNI (opcional)', f.dni], ['Rol', f.rol], ['Puesto', f.puesto]];
-    if (esCeo) cols.push(['Sede', f.sede]);
-    cols.push(['Clave inicial (' + largo + ' números)', f.clave]);
-
-    var cardCrear = h('div', { class: 'tarjeta', style: 'margin:0 auto' }, [h('h2', { text: 'Crear usuario' })]);
-    cols.forEach(function (c) { cardCrear.appendChild(h('label', { text: c[0] })); cardCrear.appendChild(c[1]); });
-    if (esCeo) { cardCrear.appendChild(h('label', { text: 'Código manual (solo 1 a 9)' })); cardCrear.appendChild(f.codigo); cardCrear.appendChild(resv); }
-    cardCrear.appendChild(msg);
-    cardCrear.appendChild(h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'ok', text: 'Crear', onclick: function () {
-      msg.style.color = 'var(--err)'; msg.textContent = '';
-      api('usuariosCrear', {
-        nombres: f.nombres.value, apellidos: f.apellidos.value, dni: f.dni.value, rol: f.rol.value,
-        puestoId: f.puesto.value, sedeId: f.sede.value, claveInicial: f.clave.value,
-        codigoManual: f.codigo.value, claveReservados: f.reservados.value
-      }).then(function (res) {
-        msg.style.color = 'var(--a)';
-        msg.textContent = 'Creado. Código: ' + res.codigo + '. Deberá cambiar su clave al entrar.';
-        f.nombres.value = f.apellidos.value = f.dni.value = f.clave.value = f.codigo.value = '';
-      }).catch(function (e) { msg.textContent = e.message; });
-    } })]));
-
-    var cardReset = h('div', { class: 'tarjeta', style: 'margin:14px auto 0' }, [
-      h('h2', { text: 'Restablecer clave' }),
-      h('small', { style: 'display:block;opacity:.78' }, ['El usuario deberá cambiar su clave al volver a ingresar.']),
-      h('label', { text: 'Código de usuario' }), f.codReset,
-      h('label', { text: 'Nueva clave temporal (' + largo + ' números)' }), f.claveReset,
-      h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'sec', text: 'Restablecer clave', onclick: function () {
-        api('usuariosRestablecerClave', { codigo: f.codReset.value, claveNueva: f.claveReset.value }).then(function (r2) {
-          toast('Clave restablecida para ' + r2.codigo);
-          f.codReset.value = f.claveReset.value = '';
-        }).catch(function (e) { toast(e.message); });
-      } })])
-    ]);
-
-    v.innerHTML = ''; v.appendChild(volver()); v.appendChild(cardCrear); v.appendChild(cardReset);
-  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
-}
-
-function vistaSedes() {
-  var v = $('vista'); v.innerHTML = 'Cargando…';
-  api('sedesListar').then(function (lista) {
-    v.innerHTML = ''; v.appendChild(volver());
-    v.appendChild(h('h2', { text: 'Sedes configuradas' }));
-    lista.forEach(function (s) {
-      v.appendChild(h('div', { class: 'item' }, [
-        h('b', { text: s.nombre + ' (' + s.sedeId + ') · ' + s.estado }),
-        h('small', { text: 'GPS: ' + s.latitud + ', ' + s.longitud + ' · Radio: ' + s.radioM + ' m · IGV: ' + s.igvModo + ' (' + s.igvPorcentaje + '%)' })
-      ]));
-    });
-    if (yo.rol === 'CEO') {
-      var nom = h('input', { placeholder: 'Ej. TIENDA 02 CAÑETE' });
-      var lat = h('input', { type: 'number', step: 'any', placeholder: '-13.075' });
-      var lng = h('input', { type: 'number', step: 'any', placeholder: '-76.385' });
-      var igv = h('select', {}, [h('option', { value: 'AFECTO', text: 'AFECTO (18%)' }), h('option', { value: 'EXONERADO', text: 'EXONERADO (0%)' })]);
-      v.appendChild(h('div', { class: 'tarjeta', style: 'margin-top:14px' }, [
-        h('h2', { text: 'Nueva sede' }),
-        h('label', { text: 'Nombre' }), nom,
-        h('label', { text: 'Latitud' }), lat,
-        h('label', { text: 'Longitud' }), lng,
-        h('label', { text: 'Modo IGV' }), igv,
-        h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'ok', text: 'Crear sede', onclick: function () {
-          pedirClave('Clave maestra para crear sede').then(function (cm) {
-            return api('sedesCrear', {
-              nombre: nom.value, latitud: lat.value, longitud: lng.value,
-              igvModo: igv.value, igvPorcentaje: igv.value === 'EXONERADO' ? 0 : 18,
-              copiarTarifasDe: 'S01', claveMaestra: cm
-            });
-          }).then(function (res) { toast('Sede creada: ' + res.nombre); vistaSedes(); })
-            .catch(function (e) { if (e.message !== 'Cancelado') toast(e.message); });
-        } })])
-      ]));
-    }
-  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
-}
-
-function vistaPermisos() {
-  var v = $('vista'); v.innerHTML = 'Cargando…';
-  api('permisosListar').then(function (rows) {
-    var cambios = {};
-    v.innerHTML = ''; v.appendChild(volver());
-    v.appendChild(h('h2', { text: 'Matriz de permisos' }));
-    rows.filter(function (r) { return r.rol !== 'CEO'; }).forEach(function (r) {
-      var sel = h('select', { style: 'width:auto;min-width:90px' }, [h('option', { text: 'SI' }), h('option', { text: 'NO' })]);
-      sel.value = r.permitido;
-      var key = r.rol + '|' + r.modulo + '|' + r.accion;
-      sel.addEventListener('change', function () {
-        if (sel.value !== r.permitido) cambios[key] = { rol: r.rol, modulo: r.modulo, accion: r.accion, permitido: sel.value, alcance: r.alcance };
-        else delete cambios[key];
-      });
-      v.appendChild(h('div', { class: 'item', style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' }, [
-        h('span', { text: r.rol + ' · ' + r.modulo + ' · ' + r.accion + ' (' + r.alcance + ')' }),
-        sel
-      ]));
-    });
-    v.appendChild(h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'ok', text: 'Guardar permisos', onclick: function () {
-      var lista = Object.keys(cambios).map(function (k) { return cambios[k]; });
-      if (!lista.length) return toast('Sin cambios');
-      pedirClave('Clave maestra').then(function (cm) {
-        return api('permisosGuardar', { cambios: lista, claveMaestra: cm });
-      }).then(function () { toast('Permisos actualizados'); vistaPermisos(); })
-        .catch(function (e) { if (e.message !== 'Cancelado') toast(e.message); });
-    } })]));
-  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
-}
-
-/* ---------- Fase 3B: Quiosco (Cámara + GPS) ---------- */
-function detenerCamara() {
-  if (streamCam) { streamCam.getTracks().forEach(function (t) { t.stop(); }); streamCam = null; }
-}
-
-function abrirQuiosco() {
-  $('login').classList.add('oculto');
-  $('quiosco').classList.remove('oculto');
-  $('qCod').value = ''; $('qPin').value = ''; $('qPin').maxLength = largo;
-  $('msgQuiosco').textContent = ''; gpsActual = null;
-  $('estadoGps').textContent = 'Buscando ubicación GPS…';
-
-  if (navigator.geolocation) {
-  var pedirGps = function (altaPrecision) {
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      gpsActual = { lat: pos.coords.latitude, lng: pos.coords.longitude, prec: pos.coords.accuracy };
-      $('estadoGps').textContent = 'GPS listo (precisión: ' + Math.round(gpsActual.prec) + ' m)';
-    }, function (err) {
-      if (altaPrecision && err.code !== 1) {
-        $('estadoGps').textContent = 'GPS lento en interiores, probando por red…';
-        pedirGps(false);
-      } else {
-        var txt = err.code === 1 ? 'Permiso de ubicación denegado.' :
-                  err.code === 2 ? 'Señal GPS no disponible.' :
-                  'Tiempo agotado buscando GPS.';
-        $('estadoGps').textContent = txt + ' (Código ' + err.code + ')';
-      }
-    }, { enableHighAccuracy: altaPrecision, timeout: altaPrecision ? 15000 : 10000, maximumAge: 30000 });
-  };
-  pedirGps(true);
-}
-
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
-      .then(function (st) { streamCam = st; $('videoCam').srcObject = st; })
-      .catch(function () { $('msgQuiosco').textContent = 'Permite el acceso a la cámara para marcar.'; });
-  }
-}
-
-function cerrarQuiosco() {
-  detenerCamara();
-  $('quiosco').classList.add('oculto');
-  $('login').classList.remove('oculto');
-}
-
-function capturarFotoBase64() {
-  var v = $('videoCam');
-  if (!v.videoWidth) return '';
-  var ancho = Math.min(640, v.videoWidth);
-  var alto = Math.round(v.videoHeight * (ancho / v.videoWidth));
-  var c = document.createElement('canvas');
-  c.width = ancho; c.height = alto;
-  c.getContext('2d').drawImage(v, 0, 0, ancho, alto);
-  return c.toDataURL('image/jpeg', 0.6);
-}
-
-function enviarMarcacionRapida() {
-  var cod = $('qCod').value.trim(), clv = $('qPin').value.trim(), msg = $('msgQuiosco');
-  msg.style.color = 'var(--err)';
-  if (!cod || !clv) { msg.textContent = 'Ingresa tu código y clave.'; return; }
-  if (!gpsActual) { msg.textContent = 'Espera a que el GPS esté listo.'; return; }
-  var foto = capturarFotoBase64();
-  if (!foto) { msg.textContent = 'La cámara aún no está lista.'; return; }
-
-  $('btnMarcarAhora').disabled = true;
-  msg.style.color = 'inherit'; msg.textContent = 'Registrando marcación…';
-  api('marcarRapido', {
-    codigo: cod, clave: clv, latitud: gpsActual.lat, longitud: gpsActual.lng,
-    precisionM: gpsActual.prec, fotoBase64: foto
-  }).then(function (r) {
-    msg.style.color = 'var(--a)';
-    msg.textContent = r.empleado + ': ' + r.tipoMarca + ' (Tramo ' + r.tramo + ') a las ' + r.hora +
-      (r.minutosTarde > 0 ? ' · Tarde ' + r.minutosTarde + ' min' : ' · Puntual');
-    setTimeout(cerrarQuiosco, 8000);
-  }).catch(function (e) {
-    msg.style.color = 'var(--err)'; msg.textContent = e.message;
-  }).then(function () { $('btnMarcarAhora').disabled = false; });
-}
-
-/* ---------- Fase 3B: Programar Turnos (Corrido o Partido) ---------- */
-function vistaAsistencia() {
-  var v = $('vista'); v.innerHTML = 'Cargando…';
+/* ---------- 2. TURNOS Y HORARIOS (CON PLANTILLAS RAPIDAS) ---------- */
+function vistaTurnos() {
+  var v = $('vista'); v.innerHTML = 'Cargando turnos…';
   var hoy = new Date().toISOString().slice(0, 10);
   Promise.all([api('personalListar'), api('turnosListar', { fecha: hoy })]).then(function (r) {
     var pers = r[0].filter(function (p) { return p.estado === 'ACTIVO'; });
     var turnos = r[1];
-    v.innerHTML = ''; v.appendChild(volver());
-    v.appendChild(h('h2', { text: 'Turnos de hoy (' + hoy + ')' }));
+    var mapaNombres = {};
+    pers.forEach(function (p) { mapaNombres[p.codigo] = p.nombres + ' ' + p.apellidos; });
 
-    if (!turnos.length) v.appendChild(h('p', { text: 'Aún no hay turnos programados para hoy.' }));
-    turnos.forEach(function (t) {
-      v.appendChild(h('div', { class: 'item' }, [
-        h('b', { text: 'Código ' + t.codigo + ' · Tramo ' + t.tramo }),
-        h('small', { text: t.horaInicio + ' a ' + t.horaFin + ' (tolerancia ' + t.toleranciaMin + ' min)' })
-      ]));
-    });
+    v.innerHTML = '';
+    v.appendChild(h('h2', { class: 'marca', text: 'Turnos y Horarios' }));
+
+    var colLista = h('div', { class: 'tarjeta' }, [
+      h('h3', { style: 'margin-top:0', text: 'Programación de hoy (' + hoy + ')' })
+    ]);
+    if (!turnos.length) {
+      colLista.appendChild(h('p', { style: 'opacity:.75', text: 'No hay turnos programados hoy. Usa el panel de la derecha para asignar un turno corrido o partido.' }));
+    } else {
+      turnos.forEach(function (t) {
+        colLista.appendChild(h('div', { class: 'item' }, [
+          h('div', {}, [
+            h('b', { text: (mapaNombres[t.codigo] || 'Código ' + t.codigo) + ' · Tramo ' + t.tramo }),
+            h('small', { style: 'display:block;opacity:.78', text: t.horaInicio + ' a ' + t.horaFin + ' (tolerancia ' + t.toleranciaMin + ' min)' })
+          ]),
+          h('span', { class: 'badge', text: 'ACTIVO' })
+        ]));
+      });
+    }
+
+    var grid = h('div', { class: 'grid-2' }, [colLista]);
 
     if (puede('ASISTENCIA', 'CREAR')) {
-      var selEmp = h('select', {}, pers.map(function (p) { return h('option', { value: p.codigo, text: p.codigo + ' - ' + p.nombres + ' ' + p.apellidos }); }));
+      var modalidad = 'PARTIDO';
+      var selEmp = h('select', {}, pers.map(function (p) { return h('option', { value: p.codigo, text: p.codigo + ' · ' + p.nombres + ' ' + p.apellidos }); }));
       var fch = h('input', { type: 'date', value: hoy });
       var t1i = h('input', { type: 'time', value: '08:00' }), t1f = h('input', { type: 'time', value: '15:00' });
       var t2i = h('input', { type: 'time', value: '20:00' }), t2f = h('input', { type: 'time', value: '22:00' });
-      var usarT2 = h('select', {}, [h('option', { value: 'SI', text: 'Turno partido (2 tramos)' }), h('option', { value: 'NO', text: 'Turno corrido (1 tramo)' })]);
+      var cajaT2 = h('div', {}, [h('label', { text: 'Tramo 2 (Tarde / Noche)' }), h('div', { class: 'fila', style: 'margin-top:4px' }, [t2i, t2f])]);
 
-      v.appendChild(h('div', { class: 'tarjeta', style: 'margin-top:14px' }, [
-        h('h2', { text: 'Programar turno' }),
-        h('label', { text: 'Empleado' }), selEmp,
+      var btnPartido = h('button', { type: 'button', class: 'seg-btn on', text: 'Turno Partido (2 tramos)' });
+      var btnCorrido = h('button', { type: 'button', class: 'seg-btn', text: 'Turno Corrido (1 tramo)' });
+      function setMod(m) {
+        modalidad = m;
+        btnPartido.classList.toggle('on', m === 'PARTIDO');
+        btnCorrido.classList.toggle('on', m === 'CORRIDO');
+        cajaT2.classList.toggle('oculto', m !== 'PARTIDO');
+      }
+      btnPartido.onclick = function () { setMod('PARTIDO'); };
+      btnCorrido.onclick = function () { setMod('CORRIDO'); };
+
+      var cardForm = h('div', { class: 'tarjeta' }, [
+        h('h3', { style: 'margin-top:0', text: 'Asignar turno' }),
+        h('label', { text: 'Plantillas rápidas de Ollumac' }),
+        h('div', { class: 'chips' }, [
+          h('button', { type: 'button', class: 'chip', text: 'Cocina (08-15 / 20-22)', onclick: function () { setMod('PARTIDO'); t1i.value = '08:00'; t1f.value = '15:00'; t2i.value = '20:00'; t2f.value = '22:00'; } }),
+          h('button', { type: 'button', class: 'chip', text: 'Azafata (10-16 / 18-22)', onclick: function () { setMod('PARTIDO'); t1i.value = '10:00'; t1f.value = '16:00'; t2i.value = '18:00'; t2f.value = '22:00'; } })
+        ]),
+        h('label', { text: 'Colaborador' }), selEmp,
         h('label', { text: 'Fecha' }), fch,
-        h('label', { text: 'Modalidad' }), usarT2,
-        h('label', { text: 'Tramo 1 (Inicio - Fin)' }),
+        h('label', { text: 'Modalidad de jornada' }),
+        h('div', { class: 'seg-grupo', style: 'margin-top:4px' }, [btnPartido, btnCorrido]),
+        h('label', { text: 'Tramo 1 (Mañana / Tarde)' }),
         h('div', { class: 'fila', style: 'margin-top:4px' }, [t1i, t1f]),
-        h('label', { text: 'Tramo 2 (solo si es partido)' }),
-        h('div', { class: 'fila', style: 'margin-top:4px' }, [t2i, t2f]),
-        h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'ok', text: 'Guardar turno', onclick: function () {
-          var tramos = [{ tramo: 1, horaInicio: t1i.value, horaFin: t1f.value }];
-          if (usarT2.value === 'SI') tramos.push({ tramo: 2, horaInicio: t2i.value, horaFin: t2f.value });
-          api('turnosGuardar', { codigo: selEmp.value, fechas: [fch.value], tramos: tramos })
-            .then(function () { toast('Turno guardado'); vistaAsistencia(); })
-            .catch(function (e) { toast(e.message); });
-        } })])
-      ]));
+        cajaT2,
+        h('div', { class: 'fila' }, [h('button', {
+          type: 'button', class: 'ok', style: 'flex:1', text: 'Guardar programación',
+          onclick: function () {
+            var tramos = [{ tramo: 1, horaInicio: t1i.value, horaFin: t1f.value }];
+            if (modalidad === 'PARTIDO') tramos.push({ tramo: 2, horaInicio: t2i.value, horaFin: t2f.value });
+            api('turnosGuardar', { codigo: selEmp.value, fechas: [fch.value], tramos: tramos })
+              .then(function () { toast('Turno guardado correctamente'); vistaTurnos(); })
+              .catch(function (e) { toast(e.message); });
+          }
+        })])
+      ]);
+      grid.appendChild(cardForm);
     }
-  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
+    v.appendChild(grid);
+  }).catch(function (e) { v.innerHTML = ''; toast(e.message); });
 }
 
-/* ---------- Inicio ---------- */
-$('salir').addEventListener('click', function () { salir(); });
-$('btnNavInicio').addEventListener('click', function () { vistaInicio(); });
-$('btnNavSalir').addEventListener('click', function () { salir(); });
-$('btnModoOscuro').addEventListener('click', alternarOscuro);
-$('btnOscuroApp').addEventListener('click', alternarOscuro);
-$('btnRapidoAsistencia').addEventListener('click', abrirQuiosco);
-$('btnCerrarQuiosco').addEventListener('click', cerrarQuiosco);
-$('btnMarcarAhora').addEventListener('click', enviarMarcacionRapida);
-$('btnEntrar').addEventListener('click', entrar);
-$('cajaCod').addEventListener('click', function () { seleccionarCampo('cod'); });
-$('cajaPin').addEventListener('click', function () { seleccionarCampo('pin'); });
-armarTeclado();
-api('apariencia').then(tema).catch(function () {});
-})();
-</script>
-</body>
-</html>
+/* ---------- 3. CONFIGURACION POR PESTAÑAS E INTERRUPTORES ---------- */
+function crearSwitch(valorInicial, alCambiar) {
+  var estado = valorInicial === 'SI';
+  var sw = h('div', { class: 'switch' + (estado ? ' on' : '') });
+  var lbl = h('b', { text: estado ? 'SI' : 'NO', style: 'font-size:.85rem' });
+  var wrap = h('div', {
+    class: 'switch-wrap',
+    onclick: function () {
+      estado = !estado;
+      sw.classList.toggle('on', estado);
+      lbl.textContent = estado ? 'SI' : 'NO';
+      alCambiar(estado ? 'SI' : 'NO');
+    }
+  }, [sw, lbl]);
+  return wrap;
+}
+
+function vistaConfig(filtroInicial) {
+  var v = $('vista'); v.innerHTML = 'Cargando configuración…';
+  Promise.all([api('configuracionListar'), api('parametrosListar')]).then(function (r) {
+    var cfg = r[0], par = r[1], cc = {}, cp = {}, subVista = 'GENERAL', catActiva = 'TODAS', textoFiltro = filtroInicial || '';
+    var cats = ['TODAS'];
+    cfg.forEach(function (i) { if (cats.indexOf(i.categoria) === -1) cats.push(i.categoria); });
+
+    var inpFiltro = h('input', { type: 'search', placeholder: 'Filtrar ajuste por nombre o descripción…', value: textoFiltro });
+    var cajaItems = h('div');
+
+    function pintarItems() {
+      cajaItems.innerHTML = '';
+      var q = inpFiltro.value.trim().toLowerCase();
+      if (subVista === 'GENERAL') {
+        cfg.filter(function (it) {
+          if (catActiva !== 'TODAS' && it.categoria !== catActiva) return false;
+          if (q && it.clave.toLowerCase().indexOf(q) === -1 && it.descripcion.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        }).forEach(function (it) {
+          var control;
+          if (it.tipo === 'si_no') {
+            control = crearSwitch(it.valor, function (val) { if (val !== it.valor) cc[it.clave] = val; else delete cc[it.clave]; });
+          } else if (it.tipo === 'dia') {
+            control = h('select', { style: 'width:auto;min-width:110px' }, ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'].map(function (d) { return h('option', { text: d }); }));
+            control.value = it.valor;
+            control.onchange = function () { if (control.value !== it.valor) cc[it.clave] = control.value; else delete cc[it.clave]; };
+          } else {
+            control = h('input', {
+              type: it.tipo === 'color' ? 'color' : it.tipo === 'hora' ? 'time' : it.tipo === 'numero' ? 'number' : 'text',
+              style: 'max-width:210px', value: it.valor
+            });
+            if (it.soloSistema) control.disabled = true;
+            control.onchange = function () { if (control.value !== it.valor) cc[it.clave] = control.value; else delete cc[it.clave]; };
+          }
+          cajaItems.appendChild(h('div', { class: 'item' }, [
+            h('div', { style: 'flex:1;min-width:210px' }, [
+              h('span', { class: 'badge', text: it.categoria }),
+              h('b', { style: 'margin-left:8px', text: it.clave + (it.requiereClaveMaestra ? ' 🔒' : '') }),
+              h('small', { style: 'display:block;opacity:.78;margin-top:4px', text: it.descripcion })
+            ]),
+            control
+          ]));
+        });
+      } else {
+        par.filter(function (it) {
+          return !q || it.clave.toLowerCase().indexOf(q) !== -1 || it.descripcion.toLowerCase().indexOf(q) !== -1;
+        }).forEach(function (it) {
+          var valInp = h('input', { type: 'text', value: it.valor, style: 'max-width:140px' });
+          var actVal = it.activo;
+          var sync = function () {
+            var o = {};
+            if (actVal !== it.activo) o.activo = actVal;
+            if (valInp.value !== it.valor) o.valor = valInp.value;
+            if (Object.keys(o).length) cp[it.clave] = o; else delete cp[it.clave];
+          };
+          valInp.onchange = sync;
+          var sw = crearSwitch(it.activo, function (nuevo) { actVal = nuevo; sync(); });
+          cajaItems.appendChild(h('div', { class: 'item' }, [
+            h('div', { style: 'flex:1;min-width:210px' }, [
+              h('b', { text: it.clave + (it.requiereClaveMaestra ? ' 🔒' : '') }),
+              h('small', { style: 'display:block;opacity:.78;margin-top:4px', text: it.descripcion })
+            ]),
+            h('div', { class: 'fila', style: 'margin-top:0' }, [valInp, sw])
+          ]));
+        });
+      }
+    }
+
+    var chipsCats = h('div', { class: 'chips' }, cats.map(function (c) {
+      var b = h('button', { type: 'button', class: 'chip' + (c === catActiva ? ' on' : ''), text: c });
+      b.onclick = function () {
+        catActiva = c;
+        chipsCats.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x.textContent === c); });
+        pintarItems();
+      };
+      return b;
+    }));
+
+    var bGen = h('button', { type: 'button', class: 'seg-btn on', text: 'Reglas del Sistema' });
+    var bLab = h('button', { type: 'button', class: 'seg-btn', text: 'Parámetros Laborales' });
+    bGen.onclick = function () { subVista = 'GENERAL'; bGen.classList.add('on'); bLab.classList.remove('on'); chipsCats.classList.remove('oculto'); pintarItems(); };
+    bLab.onclick = function () { subVista = 'LABORAL'; bLab.classList.add('on'); bGen.classList.remove('on'); chipsCats.classList.add('oculto'); pintarItems(); };
+    inpFiltro.addEventListener('input', pintarItems);
+
+    function guardar() {
+      var lista = subVista === 'GENERAL'
+        ? Object.keys(cc).map(function (k) { return { clave: k, valor: cc[k] }; })
+        : Object.keys(cp).map(function (k) { var o = cp[k]; o.clave = k; return o; });
+      if (!lista.length) return toast('No hay cambios pendientes.');
+      var protegido = subVista === 'GENERAL' ? cfg.some(function (i) { return cc[i.clave] !== undefined && i.requiereClaveMaestra; }) : !!cp.MODO_FORMAL;
+      (protegido ? pedirClave('Clave maestra') : Promise.resolve('')).then(function (cm) {
+        return api(subVista === 'GENERAL' ? 'configuracionGuardar' : 'parametrosGuardar', { cambios: lista, claveMaestra: cm });
+      }).then(function () { toast('Cambios guardados'); return api('apariencia'); }).then(function (a) { tema(a); vistaConfig(); })
+        .catch(function (e) { if (e.message !== 'Cancelado') toast(e.message); });
+    }
+
+    v.innerHTML = '';
+    v.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px' }, [
+      h('h2', { class: 'marca', style: 'margin:0', text: 'Configuración ERP' }),
+      h('button', { type: 'button', class: 'ok', text: 'Guardar cambios', onclick: guardar })
+    ]));
+    v.appendChild(h('div', { class: 'seg-grupo', style: 'margin-top:12px' }, [bGen, bLab]));
+    v.appendChild(h('div', { style: 'margin-top:10px' }, [inpFiltro]));
+    v.appendChild(chipsCats);
+    v.appendChild(cajaItems);
+    pintarItems();
+  }).catch(function (e) { v.innerHTML = ''; toast(e.message); });
+}
+
+/* ---------- 4. PERSONAL, ALTA Y RESET DE CLAVE ---------- */
+function vistaPersonal() {
+  var v = $('vista'); v.innerHTML = 'Cargando equipo…';
+  Promise.all([api('personalListar'), api('puestosListar'), api('sedesListar')]).then(function (r) {
+    var pers = r[0], puestos = r[1], sedes = r[2], esCeo = yo.rol === 'CEO';
+    v.innerHTML = '';
+    v.appendChild(h('h2', { class: 'marca', text: 'Equipo y Accesos' }));
+
+    var listaCard = h('div', { class: 'tarjeta' }, [h('h3', { style: 'margin-top:0', text: 'Personal registrado (' + pers.length + ')' })]);
+    pers.forEach(function (p) {
+      listaCard.appendChild(h('div', { class: 'item' }, [
+        h('div', {}, [
+          h('b', { text: p.codigo + ' · ' + p.nombres + ' ' + p.apellidos }),
+          h('small', { style: 'display:block;opacity:.75', text: p.rol + ' · Sede ' + p.sedeId + ' · ' + p.estado })
+        ]),
+        h('button', {
+          type: 'button', class: 'sec', style: 'min-height:34px;padding:5px 10px;font-size:.8rem', text: 'Reset clave',
+          onclick: function () {
+            pedirClave('Nueva clave temporal (' + largo + ' dígitos) para ' + p.codigo).then(function (nueva) {
+              return api('usuariosRestablecerClave', { codigo: p.codigo, claveNueva: nueva });
+            }).then(function () { toast('Clave restablecida para ' + p.codigo); }).catch(function (e) { if (e.message !== 'Cancelado') toast(e.message); });
+          }
+        })
+      ]));
+    });
+
+    var f = {
+      nombres: h('input', { type: 'text' }), apellidos: h('input', { type: 'text' }),
+      dni: h('input', { type: 'text', inputmode: 'numeric', maxlength: '8' }),
+      rol: h('select', {}, (esCeo ? ['EMPLEADO', 'CAJERO', 'ADMIN', 'CEO'] : ['EMPLEADO', 'CAJERO']).map(function (x) { return h('option', { text: x }); })),
+      puesto: h('select', {}, puestos.map(function (p) { return h('option', { value: p.puestoId, text: p.nombre }); })),
+      sede: h('select', {}, sedes.map(function (s) { return h('option', { value: s.sedeId, text: s.nombre }); })),
+      clave: h('input', { type: 'password', inputmode: 'numeric', maxlength: String(largo) })
+    };
+    var altaCard = h('div', { class: 'tarjeta' }, [
+      h('h3', { style: 'margin-top:0', text: 'Nuevo colaborador' }),
+      h('label', { text: 'Nombres' }), f.nombres,
+      h('label', { text: 'Apellidos' }), f.apellidos,
+      h('label', { text: 'DNI (opcional)' }), f.dni,
+      h('label', { text: 'Rol y Puesto' }),
+      h('div', { class: 'fila', style: 'margin-top:4px' }, [f.rol, f.puesto]),
+      esCeo ? h('label', { text: 'Sede' }) : null, esCeo ? f.sede : null,
+      h('label', { text: 'Clave inicial (' + largo + ' dígitos)' }), f.clave,
+      h('div', { class: 'fila' }, [h('button', {
+        type: 'button', class: 'ok', style: 'flex:1', text: 'Registrar colaborador',
+        onclick: function () {
+          api('usuariosCrear', {
+            nombres: f.nombres.value, apellidos: f.apellidos.value, dni: f.dni.value, rol: f.rol.value,
+            puestoId: f.puesto.value, sedeId: f.sede.value, claveInicial: f.clave.value
+          }).then(function (res) {
+            toast('Creado con código: ' + res.codigo); vistaPersonal();
+          }).catch(function (e) { toast(e.message); });
+        }
+      })])
+    ]);
+
+    v.appendChild(h('div', { class: 'grid-2' }, [listaCard, altaCard]));
+  }).catch(function (e) { v.innerHTML = ''; toast(e.message); });
+}
+
+/* ---------- 5. SEDES Y PERMISOS ---------- */
+function vistaSedes() {
+  var v = $('vista'); v.innerHTML = 'Cargando sedes…';
+  api('sedesListar').then(function (lista) {
+    v.innerHTML = ''; v.appendChild(h('h2', { class: 'marca', text: 'Sedes, GPS e IGV' }));
+    lista.forEach(function (s) {
+      v.appendChild(h('div', { class: 'item' }, [
+        h('div', {}, [
+          h('b', { text: s.nombre + ' (' + s.sedeId + ')' }),
+          h('small', { style: 'display:block;opacity:.78', text: 'GPS: ' + s.latitud + ', ' + s.longitud + ' · Radio ' + s.radioM + 'm · IGV ' + s.igvModo + ' (' + s.igvPorcentaje + '%)' })
+        ]),
+        h('span', { class: 'badge', text: s.estado })
+      ]));
+    });
+  }).catch(function (e) { v.innerHTML = ''; toast(e.message); });
+}
+
+function vistaPermisos() {
+  var v = $('vista'); v.innerHTML = 'Cargando permisos…';
+  api('permisosListar').then(function (rows) {
+    var cambios = {}, rolActivo = 'ADMIN';
+    var roles = ['ADMIN', 'CAJERO', 'EMPLEADO'];
+    var caja = h('div');
+
+    function pintar() {
+      caja.innerHTML = '';
+      rows.filter(function (r) { return r.rol === rolActivo; }).forEach(function (r) {
+        var key = r.rol + '|' + r.modulo + '|' + r.accion;
+        var valActual = cambios[key] ? cambios[key].permitido : r.permitido;
+        var sw = crearSwitch(valActual, function (nuevo) {
+          if (nuevo !== r.permitido) cambios[key] = { rol: r.rol, modulo: r.modulo, accion: r.accion, permitido: nuevo, alcance: r.alcance };
+          else delete cambios[key];
+        });
+        caja.appendChild(h('div
