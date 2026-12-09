@@ -118,7 +118,7 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
       <button type="button" id="btnModoOscuro" class="sec" aria-label="Cambiar tema claro u oscuro">Tema</button>
     </div>
 
-    <label>1. Código (teclado en pantalla)</label>
+    <label>1. Código (4 dígitos)</label>
     <div class="campo-foco activo" id="cajaCod" role="button" tabindex="0" aria-label="Seleccionar campo de código">
       <span id="cod">Sin código</span>
       <small>Toca los números</small>
@@ -149,8 +149,8 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
   </header>
   <main id="vista"></main>
   <nav class="barra-nav" aria-label="Navegación rápida">
-    <button type="button" class="sec" onclick="vistaInicio()">Inicio</button>
-    <button type="button" class="sec" onclick="salir()">Salir</button>
+    <button type="button" class="sec" id="btnNavInicio">Inicio</button>
+    <button type="button" class="sec" id="btnNavSalir">Salir</button>
   </nav>
 </section>
 
@@ -160,8 +160,8 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
 <script>
 (function () {
 'use strict';
-var URL_API = 'https://script.google.com/macros/s/AKfycbzHi6A2O0Opxd1DocXUE7zLmkYoFzmrZmK3YsBZtSLYUvdAs6tAqjioarOV3b0-RIt7Iw/exec';
-var token = null, yo = null, permisos = {}, idle = null, pin = '', codigoNum = '', destinoTeclado = 'cod', largo = 5, ocupado = false;
+var URL_API = 'PEGA_AQUI_LA_URL_EXEC';
+var token = null, yo = null, permisos = {}, idle = null, pin = '', codigoNum = '', destinoTeclado = 'cod', largoCodigo = 4, largo = 5, ocupado = false;
 var $ = function (i) { return document.getElementById(i); };
 
 function h(tag, attrs, hijos) {
@@ -219,7 +219,7 @@ function alternarOscuro() {
   toast(document.body.classList.contains('oscuro') ? 'Modo oscuro activado' : 'Modo claro activado');
 }
 
-/* ---------- Teclado numérico en pantalla (código y clave) ---------- */
+/* ---------- Teclado numérico en pantalla (código 4 dígitos + clave 5 dígitos) ---------- */
 function seleccionarCampo(campo) {
   destinoTeclado = campo;
   $('cajaCod').classList.toggle('activo', campo === 'cod');
@@ -243,8 +243,9 @@ function armarTeclado() {
         if (destinoTeclado === 'cod') {
           if (k === 'C') codigoNum = '';
           else if (k === '←') codigoNum = codigoNum.slice(0, -1);
-          else if (codigoNum.length < 8) codigoNum += k;
+          else if (codigoNum.length < largoCodigo) codigoNum += k;
           pintarCodigo();
+          if (codigoNum.length === largoCodigo && k !== 'C' && k !== '←') seleccionarCampo('pin');
         } else {
           if (k === 'C') pin = '';
           else if (k === '←') pin = pin.slice(0, -1);
@@ -574,6 +575,8 @@ function vistaPermisos() {
 
 /* ---------- Inicio ---------- */
 $('salir').addEventListener('click', function () { salir(); });
+$('btnNavInicio').addEventListener('click', function () { vistaInicio(); });
+$('btnNavSalir').addEventListener('click', function () { salir(); });
 $('btnModoOscuro').addEventListener('click', alternarOscuro);
 $('btnOscuroApp').addEventListener('click', alternarOscuro);
 $('btnRapidoAsistencia').addEventListener('click', function () { toast('El marcado en vivo con cámara y GPS se habilita en la Fase 3.'); });
