@@ -1,0 +1,16 @@
+{
+  "name": "Ollumac Sistema",
+  "short_name": "Ollumac",
+  "start_url": "/ollumac-sistema/",
+  "scope": "/ollumac-sistema/",
+  "display": "standalone",
+  "background_color": "#FBF4EA",
+  "theme_color": "#3B2416",
+  "icons": [
+    {
+      "src": "https://ollumac.github.io/ollumac-sistema/assets/fondo-ollumac.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
