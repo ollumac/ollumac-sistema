@@ -111,30 +111,22 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
 <body>
 
 <section id="login">
-  <h1 class="marca" id="marca">Ollumac</h1>
-  <div class="tarjeta">
-    <div class="fila" style="margin-top:0">
-      <button type="button" class="sec" id="btnRapidoAsistencia" style="flex:1">Asistencia rápida</button>
-      <button type="button" id="btnModoOscuro" class="sec" aria-label="Cambiar tema claro u oscuro">Tema</button>
+   <section id="quiosco" class="oculto" style="min-height:100vh;padding:18px;display:flex;align-items:center;justify-content:center">
+  <div class="tarjeta" style="max-width:500px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Asistencia rápida</h2>
+      <button type="button" class="sec" id="btnCerrarQuiosco" style="min-height:38px;padding:6px 12px">Volver</button>
     </div>
-
-    <label>1. Código (4 dígitos)</label>
-    <div class="campo-foco activo" id="cajaCod" role="button" tabindex="0" aria-label="Seleccionar campo de código">
-      <span id="cod">Sin código</span>
-      <small>Toca los números</small>
-    </div>
-
-    <label>2. Clave de acceso</label>
-    <div class="campo-foco" id="cajaPin" role="button" tabindex="0" aria-label="Seleccionar campo de clave">
-      <div class="puntos" id="puntos" style="margin:0"></div>
-      <small id="infoLargo">5 dígitos</small>
-    </div>
-
-    <div class="teclado" id="teclado" style="margin-top:12px"></div>
+    <video id="videoCam" autoplay playsinline muted style="width:100%;border-radius:12px;margin-top:10px;background:#1F130C;max-height:260px;object-fit:cover"></video>
+    <div id="estadoGps" style="font-size:.85rem;margin-top:6px;opacity:.85">Buscando ubicación GPS…</div>
     <div class="fila">
-      <button type="button" class="ok" id="btnEntrar" style="flex:1">Ingresar</button>
+      <div style="flex:1"><label style="margin-top:0">Código (4 dígitos)</label><input id="qCod" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      <div style="flex:1"><label style="margin-top:0">Clave</label><input id="qPin" type="password" inputmode="numeric" maxlength="5" autocomplete="off"></div>
     </div>
-    <div class="msg" id="msgLogin" role="alert"></div>
+    <div class="fila">
+      <button type="button" class="ok" id="btnMarcarAhora" style="flex:1">Tomar foto y marcar</button>
+    </div>
+    <div class="msg" id="msgQuiosco" role="alert"></div>
   </div>
 </section>
 
@@ -346,7 +338,7 @@ function vistaInicio() {
     ['Crear usuario', 'Alta y restablecer clave', puede('PERSONAL', 'CREAR') || puede('PERSONAL', 'EDITAR'), vistaUsuario],
     ['Sedes e IGV', 'Locales, GPS y tributación', puede('SEDES', 'VER'), vistaSedes],
     ['Permisos', 'Accesos por rol', puede('CONFIGURACION', 'VER') && yo.rol === 'CEO', vistaPermisos],
-    ['Asistencia', 'Marcar y ver mi récord', puede('ASISTENCIA', 'VER'), null],
+    ['Asistencia', 'Turnos y marcación', puede('ASISTENCIA', 'VER'), vistaAsistencia],
     ['Planilla', 'Pago semanal', puede('PLANILLA', 'VER'), null],
     ['Finanzas', 'Caja y gastos', puede('FINANZAS', 'VER'), null],
     ['Proveedores', 'Compras y precios', puede('PROVEEDORES', 'VER'), null]
@@ -572,14 +564,131 @@ function vistaPermisos() {
     } })]));
   }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
 }
+/* ---------- Fase 3B: Quiosco (Cámara + GPS) ---------- */
+var streamCam = null, gpsActual = null;
 
+function detenerCamara() {
+  if (streamCam) { streamCam.getTracks().forEach(function (t) { t.stop(); }); streamCam = null; }
+}
+
+function abrirQuiosco() {
+  $('login').classList.add('oculto');
+  $('quiosco').classList.remove('oculto');
+  $('qCod').value = ''; $('qPin').value = ''; $('qPin').maxLength = largo;
+  $('msgQuiosco').textContent = ''; gpsActual = null;
+  $('estadoGps').textContent = 'Buscando ubicación GPS…';
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      gpsActual = { lat: pos.coords.latitude, lng: pos.coords.longitude, prec: pos.coords.accuracy };
+      $('estadoGps').textContent = 'GPS listo (precisión: ' + Math.round(gpsActual.prec) + ' m)';
+    }, function () {
+      $('estadoGps').textContent = 'No se pudo obtener GPS. Activa la ubicación.';
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      .then(function (st) { streamCam = st; $('videoCam').srcObject = st; })
+      .catch(function () { $('msgQuiosco').textContent = 'Permite el acceso a la cámara para marcar.'; });
+  }
+}
+
+function cerrarQuiosco() {
+  detenerCamara();
+  $('quiosco').classList.add('oculto');
+  $('login').classList.remove('oculto');
+}
+
+function capturarFotoBase64() {
+  var v = $('videoCam');
+  if (!v.videoWidth) return '';
+  var ancho = Math.min(640, v.videoWidth);
+  var alto = Math.round(v.videoHeight * (ancho / v.videoWidth));
+  var c = document.createElement('canvas');
+  c.width = ancho; c.height = alto;
+  c.getContext('2d').drawImage(v, 0, 0, ancho, alto);
+  return c.toDataURL('image/jpeg', 0.6);
+}
+
+function enviarMarcacionRapida() {
+  var cod = $('qCod').value.trim(), clv = $('qPin').value.trim(), msg = $('msgQuiosco');
+  msg.style.color = 'var(--err)';
+  if (!cod || !clv) { msg.textContent = 'Ingresa tu código y clave.'; return; }
+  if (!gpsActual) { msg.textContent = 'Espera a que el GPS esté listo.'; return; }
+  var foto = capturarFotoBase64();
+  if (!foto) { msg.textContent = 'La cámara aún no está lista.'; return; }
+
+  $('btnMarcarAhora').disabled = true;
+  msg.style.color = 'inherit'; msg.textContent = 'Registrando marcación…';
+  api('marcarRapido', {
+    codigo: cod, clave: clv, latitud: gpsActual.lat, longitud: gpsActual.lng,
+    precisionM: gpsActual.prec, fotoBase64: foto
+  }).then(function (r) {
+    msg.style.color = 'var(--a)';
+    msg.textContent = r.empleado + ': ' + r.tipoMarca + ' (Tramo ' + r.tramo + ') a las ' + r.hora +
+      (r.minutosTarde > 0 ? ' · Tarde ' + r.minutosTarde + ' min' : ' · Puntual');
+    setTimeout(cerrarQuiosco, 8000);
+  }).catch(function (e) {
+    msg.style.color = 'var(--err)'; msg.textContent = e.message;
+  }).then(function () { $('btnMarcarAhora').disabled = false; });
+}
+
+/* ---------- Fase 3B: Programar Turnos (Corrido o Partido) ---------- */
+function vistaAsistencia() {
+  var v = $('vista'); v.innerHTML = 'Cargando…';
+  var hoy = new Date().toISOString().slice(0, 10);
+  Promise.all([api('personalListar'), api('turnosListar', { fecha: hoy })]).then(function (r) {
+    var pers = r[0].filter(function (p) { return p.estado === 'ACTIVO'; });
+    var turnos = r[1];
+    v.innerHTML = ''; v.appendChild(volver());
+    v.appendChild(h('h2', { text: 'Turnos de hoy (' + hoy + ')' }));
+
+    if (!turnos.length) v.appendChild(h('p', { text: 'Aún no hay turnos programados para hoy.' }));
+    turnos.forEach(function (t) {
+      v.appendChild(h('div', { class: 'item' }, [
+        h('b', { text: 'Código ' + t.codigo + ' · Tramo ' + t.tramo }),
+        h('small', { text: t.horaInicio + ' a ' + t.horaFin + ' (tolerancia ' + t.toleranciaMin + ' min)' })
+      ]));
+    });
+
+    if (puede('ASISTENCIA', 'CREAR')) {
+      var selEmp = h('select', {}, pers.map(function (p) { return h('option', { value: p.codigo, text: p.codigo + ' - ' + p.nombres + ' ' + p.apellidos }); }));
+      var fch = h('input', { type: 'date', value: hoy });
+      var t1i = h('input', { type: 'time', value: '08:00' }), t1f = h('input', { type: 'time', value: '15:00' });
+      var t2i = h('input', { type: 'time', value: '20:00' }), t2f = h('input', { type: 'time', value: '22:00' });
+      var usarT2 = h('select', {}, [h('option', { value: 'SI', text: 'Turno partido (2 tramos)' }), h('option', { value: 'NO', text: 'Turno corrido (1 tramo)' })]);
+
+      v.appendChild(h('div', { class: 'tarjeta', style: 'margin-top:14px' }, [
+        h('h2', { text: 'Programar turno' }),
+        h('label', { text: 'Empleado' }), selEmp,
+        h('label', { text: 'Fecha' }), fch,
+        h('label', { text: 'Modalidad' }), usarT2,
+        h('label', { text: 'Tramo 1 (Inicio - Fin)' }),
+        h('div', { class: 'fila', style: 'margin-top:4px' }, [t1i, t1f]),
+        h('label', { text: 'Tramo 2 (solo si es partido)' }),
+        h('div', { class: 'fila', style: 'margin-top:4px' }, [t2i, t2f]),
+        h('div', { class: 'fila' }, [h('button', { type: 'button', class: 'ok', text: 'Guardar turno', onclick: function () {
+          var tramos = [{ tramo: 1, horaInicio: t1i.value, horaFin: t1f.value }];
+          if (usarT2.value === 'SI') tramos.push({ tramo: 2, horaInicio: t2i.value, horaFin: t2f.value });
+          api('turnosGuardar', { codigo: selEmp.value, fechas: [fch.value], tramos: tramos })
+            .then(function () { toast('Turno guardado'); vistaAsistencia(); })
+            .catch(function (e) { toast(e.message); });
+        } })])
+      ]));
+    }
+  }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
+}
+  
 /* ---------- Inicio ---------- */
 $('salir').addEventListener('click', function () { salir(); });
 $('btnNavInicio').addEventListener('click', function () { vistaInicio(); });
 $('btnNavSalir').addEventListener('click', function () { salir(); });
 $('btnModoOscuro').addEventListener('click', alternarOscuro);
 $('btnOscuroApp').addEventListener('click', alternarOscuro);
-$('btnRapidoAsistencia').addEventListener('click', function () { toast('El marcado en vivo con cámara y GPS se habilita en la Fase 3.'); });
+$('btnRapidoAsistencia').addEventListener('click', abrirQuiosco);
+$('btnCerrarQuiosco').addEventListener('click', cerrarQuiosco);
+$('btnMarcarAhora').addEventListener('click', enviarMarcacionRapida);
 $('btnEntrar').addEventListener('click', entrar);
 $('cajaCod').addEventListener('click', function () { seleccionarCampo('cod'); });
 $('cajaPin').addEventListener('click', function () { seleccionarCampo('pin'); });
