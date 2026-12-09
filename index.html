@@ -111,7 +111,34 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
 <body>
 
 <section id="login">
-   <section id="quiosco" class="oculto" style="min-height:100vh;padding:18px;display:flex;align-items:center;justify-content:center">
+  <h1 class="marca" id="marca">Ollumac</h1>
+  <div class="tarjeta">
+    <div class="fila" style="margin-top:0">
+      <button type="button" class="sec" id="btnRapidoAsistencia" style="flex:1">Asistencia rápida</button>
+      <button type="button" id="btnModoOscuro" class="sec" aria-label="Cambiar tema claro u oscuro">Tema</button>
+    </div>
+
+    <label>1. Código (4 dígitos)</label>
+    <div class="campo-foco activo" id="cajaCod" role="button" tabindex="0" aria-label="Seleccionar campo de código">
+      <span id="cod">Sin código</span>
+      <small>Toca los números</small>
+    </div>
+
+    <label>2. Clave de acceso</label>
+    <div class="campo-foco" id="cajaPin" role="button" tabindex="0" aria-label="Seleccionar campo de clave">
+      <div class="puntos" id="puntos" style="margin:0"></div>
+      <small id="infoLargo">5 dígitos</small>
+    </div>
+
+    <div class="teclado" id="teclado" style="margin-top:12px"></div>
+    <div class="fila">
+      <button type="button" class="ok" id="btnEntrar" style="flex:1">Ingresar</button>
+    </div>
+    <div class="msg" id="msgLogin" role="alert"></div>
+  </div>
+</section>
+
+<section id="quiosco" class="oculto" style="min-height:100vh;padding:18px;display:flex;align-items:center;justify-content:center">
   <div class="tarjeta" style="max-width:500px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h2 style="margin:0">Asistencia rápida</h2>
@@ -152,8 +179,9 @@ h2{font-family:Georgia,serif;margin:6px 0 10px}
 <script>
 (function () {
 'use strict';
-var URL_API = 'https://script.google.com/macros/s/AKfycbzHi6A2O0Opxd1DocXUE7zLmkYoFzmrZmK3YsBZtSLYUvdAs6tAqjioarOV3b0-RIt7Iw/exec';
+var URL_API = 'PEGA_AQUI_LA_URL_EXEC';
 var token = null, yo = null, permisos = {}, idle = null, pin = '', codigoNum = '', destinoTeclado = 'cod', largoCodigo = 4, largo = 5, ocupado = false;
+var streamCam = null, gpsActual = null;
 var $ = function (i) { return document.getElementById(i); };
 
 function h(tag, attrs, hijos) {
@@ -564,9 +592,8 @@ function vistaPermisos() {
     } })]));
   }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
 }
-/* ---------- Fase 3B: Quiosco (Cámara + GPS) ---------- */
-var streamCam = null, gpsActual = null;
 
+/* ---------- Fase 3B: Quiosco (Cámara + GPS) ---------- */
 function detenerCamara() {
   if (streamCam) { streamCam.getTracks().forEach(function (t) { t.stop(); }); streamCam = null; }
 }
@@ -679,7 +706,7 @@ function vistaAsistencia() {
     }
   }).catch(function (e) { v.innerHTML = ''; v.appendChild(volver()); toast(e.message); });
 }
-  
+
 /* ---------- Inicio ---------- */
 $('salir').addEventListener('click', function () { salir(); });
 $('btnNavInicio').addEventListener('click', function () { vistaInicio(); });
