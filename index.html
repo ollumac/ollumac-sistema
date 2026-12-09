@@ -606,13 +606,24 @@ function abrirQuiosco() {
   $('estadoGps').textContent = 'Buscando ubicación GPS…';
 
   if (navigator.geolocation) {
+  var pedirGps = function (altaPrecision) {
     navigator.geolocation.getCurrentPosition(function (pos) {
       gpsActual = { lat: pos.coords.latitude, lng: pos.coords.longitude, prec: pos.coords.accuracy };
       $('estadoGps').textContent = 'GPS listo (precisión: ' + Math.round(gpsActual.prec) + ' m)';
-    }, function () {
-      $('estadoGps').textContent = 'No se pudo obtener GPS. Activa la ubicación.';
-    }, { enableHighAccuracy: true, timeout: 10000 });
-  }
+    }, function (err) {
+      if (altaPrecision && err.code !== 1) {
+        $('estadoGps').textContent = 'GPS lento en interiores, probando por red…';
+        pedirGps(false);
+      } else {
+        var txt = err.code === 1 ? 'Permiso de ubicación denegado.' :
+                  err.code === 2 ? 'Señal GPS no disponible.' :
+                  'Tiempo agotado buscando GPS.';
+        $('estadoGps').textContent = txt + ' (Código ' + err.code + ')';
+      }
+    }, { enableHighAccuracy: altaPrecision, timeout: altaPrecision ? 15000 : 10000, maximumAge: 30000 });
+  };
+  pedirGps(true);
+}
 
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
